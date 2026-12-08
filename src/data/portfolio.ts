@@ -3,7 +3,7 @@ import type {
   ContactLink,
   ExperienceItem,
   MethodItem,
-  ShowcaseScene,
+  SkillGroup,
   StatItem,
   WorkItem,
 } from './types';
@@ -16,124 +16,29 @@ export const aboutMeta: AboutMetaRow[] = [
 ];
 
 export const stats: StatItem[] = [
-  {
-    value: '5+',
-    label: 'Years shipping mobile',
-    detail: 'in production since 2021',
-  },
-  {
-    value: '11',
-    label: 'Apps built & shipped',
-    detail: '6 on the Play Store, 4 OSS / tools, 1 web',
-  },
-  {
-    value: '−12',
-    suffix: '%',
-    label: 'Transaction costs',
-    detail: 'card-reader integrations at eatOS',
-  },
-  {
-    value: '+30',
-    suffix: '%',
-    label: 'Weekly active users',
-    detail: 'launchpads at FarmSetu',
-  },
-];
-
-export const showcaseScenes: ShowcaseScene[] = [
-  {
-    id: 'healthcare',
-    sceneClass: 's5',
-    title: 'Healthcare',
-    ghost: 'Health<br>care',
-    indexLabel: '01 / 05',
-    image: 'seedpods',
-    apps: [{ label: 'Spring Health ↗', href: 'https://www.springhealth.com/' }],
-    meta: [
-      { label: 'Platform', value: 'Spring Health — mental health benefits' },
-      { label: 'Result', value: 'member-facing care & booking flows' },
-      { label: 'Stack', value: 'Flutter · Firebase · Telehealth APIs' },
-    ],
-  },
-  {
-    id: 'restaurant',
-    sceneClass: 's1',
-    title: 'Restaurant Tech',
-    ghost: 'Restaurant<br>Tech',
-    indexLabel: '02 / 05',
-    image: 'seedhead',
-    apps: [
-      { label: 'eatOS POS ↗', href: 'https://play.google.com/store/apps/details?id=com.eatos.pos' },
-      { label: 'Kitchen Display System ↗', href: 'https://play.google.com/store/apps/details?id=com.poslabs.eoskds' },
-      { label: 'Point of Purchase ↗', href: 'https://www.eatos.com/' },
-    ],
-    meta: [
-      { label: 'Platform', value: 'eatOS — US / UK' },
-      { label: 'Result', value: 'transaction costs', highlight: '−12%' },
-      { label: 'Stack', value: 'Flutter · Stripe · Adyen · NFC' },
-    ],
-  },
-  {
-    id: 'agri',
-    sceneClass: 's2',
-    title: 'Agri-Tech',
-    ghost: 'Agri-<br>Tech',
-    indexLabel: '03 / 05',
-    image: 'grass',
-    apps: [
-      { label: 'SetuFarm ↗', href: 'https://play.google.com/store/apps/details?id=co.setu.farm' },
-      { label: 'SetuTrade ↗', href: 'https://play.google.com/store/apps/details?id=co.setu.trade' },
-    ],
-    meta: [
-      { label: 'Platform', value: 'FarmSetu — Nashik' },
-      { label: 'Result', value: 'weekly active users', highlight: '+30%' },
-      { label: 'Stack', value: 'Flutter · Firebase · GraphQL' },
-    ],
-  },
-  {
-    id: 'civic',
-    sceneClass: 's3',
-    title: 'Civic & Home',
-    ghost: 'Civic &amp;<br>Home',
-    indexLabel: '04 / 05',
-    image: 'leaf',
-    apps: [
-      { label: 'Police Patil System ↗', href: 'https://play.google.com/store/apps/details?id=com.dcdevelopers.policepatil' },
-      { label: 'Nearme ↗', href: 'https://play.google.com/store/apps/details?id=com.dcdevelopers.nearme' },
-    ],
-    meta: [
-      { label: 'Platform', value: 'DreamCare — Pune' },
-      { label: 'Result', value: 'app performance', highlight: '+20%' },
-      { label: 'Stack', value: 'Flutter · Maps · Web dashboard' },
-    ],
-  },
-  {
-    id: 'devtools',
-    sceneClass: 's4',
-    title: 'Developer Tools',
-    ghost: 'Developer<br>Tools',
-    indexLabel: '05 / 05',
-    image: 'fern',
-    apps: [
-      { label: 'Nirmo ↗', href: 'https://nirmo.dev' },
-      { label: 'graphql_network_devtools ↗', href: 'https://pub.dev/packages/graphql_network_devtools' },
-      { label: 'Mason codegen templates ↗', href: 'https://github.com/pratikpwr' },
-    ],
-    meta: [
-      { label: 'Platform', value: 'Nirmo · pub.dev · open source' },
-      { label: 'Result', value: 'boilerplate', highlight: '1h → 5m', highlightPosition: 'after' },
-      { label: 'Stack', value: 'Flutter · Node.js · LLM · DevTools' },
-    ],
-  },
+  { value: 5, suffix: '+', label: 'Years shipping mobile', detail: 'in production since 2021' },
+  { value: 11, label: 'Apps built and shipped', detail: '6 on the Play Store, 4 OSS / tools, 1 web' },
+  { value: 12, prefix: '−', suffix: '%', label: 'Transaction costs', detail: 'card-reader integrations at eatOS' },
+  { value: 30, prefix: '+', suffix: '%', label: 'Weekly active users', detail: 'launchpads at FarmSetu' },
 ];
 
 export const workItems: WorkItem[] = [
+  {
+    id: 'spring-health',
+    title: 'Spring Health',
+    org: 'HealthTech',
+    href: 'https://www.springhealth.com/',
+    cta: 'springhealth.com',
+    description: 'Member-facing care and booking flows for a mental-health benefits platform.',
+    stack: 'Flutter · Firebase · Telehealth APIs',
+    art: 'care',
+  },
   {
     id: 'nirmo',
     title: 'Nirmo',
     org: 'Personal · AI tooling',
     href: 'https://nirmo.dev',
-    cta: 'nirmo.dev ↗',
+    cta: 'nirmo.dev',
     description:
       'AI-powered Flutter app builder that turns natural-language prompts into create, edit, and live-preview workflows across multiple device form factors — desktop-first tooling with Claude Sonnet and LLM agents in the loop.',
     stack: 'Flutter · Dart · Node.js · TypeScript · Claude · LLM',
@@ -143,27 +48,29 @@ export const workItems: WorkItem[] = [
     title: 'eatOS POS',
     org: 'eatOS · 2023–25',
     href: 'https://play.google.com/store/apps/details?id=com.eatos.pos',
-    cta: 'Play Store ↗',
+    cta: 'Play Store',
     description:
       'Core restaurant POS for US and UK merchants — inventory, menus, employee management, and multi-gateway payments including physical card readers and tap-to-pay.',
     stack: 'Flutter · Stripe · Adyen · NFC · method channels',
+    art: 'pos',
   },
   {
     id: 'eatos-kds',
     title: 'Kitchen Display System',
     org: 'eatOS · 2023–25',
     href: 'https://play.google.com/store/apps/details?id=com.poslabs.eoskds',
-    cta: 'Play Store ↗',
+    cta: 'Play Store',
     description:
       'Synchronized kitchen ticketing across POS, POP, kiosks, and online ordering so ticket flow stays reliable through peak dinner service.',
     stack: 'Flutter · real-time sync · restaurant ops',
+    art: 'kitchen',
   },
   {
     id: 'eatos-pop',
     title: 'Point of Purchase',
     org: 'eatOS · 2023–25',
     href: 'https://www.eatos.com/',
-    cta: 'eatos.com ↗',
+    cta: 'eatos.com',
     description:
       'Handheld ordering and payment companion for floor staff — card and NFC checkout beside the table, wired into the same payment stack as POS.',
     stack: 'Flutter · NFC · payments · handheld UX',
@@ -173,17 +80,18 @@ export const workItems: WorkItem[] = [
     title: 'SetuFarm',
     org: 'FarmSetu · 2021–23',
     href: 'https://play.google.com/store/apps/details?id=co.setu.farm',
-    cta: 'Play Store ↗',
+    cta: 'Play Store',
     description:
       'Agri-commerce and learning launchpad for Indian farmers — commerce, finance/ops, weather, articles, and courses that helped drive a 30% lift in weekly active users.',
     stack: 'Flutter · Firebase · GraphQL · analytics',
+    art: 'farm',
   },
   {
     id: 'setutrade',
     title: 'SetuTrade',
     org: 'FarmSetu · 2021–23',
     href: 'https://play.google.com/store/apps/details?id=co.setu.trade',
-    cta: 'Play Store ↗',
+    cta: 'Play Store',
     description:
       'Commodity trade recording for buyers and retailers — inbound trade capture built on the same flavors, analytics, Sentry, and payment foundations as SetuFarm.',
     stack: 'Flutter · Firebase · GraphQL · Sentry',
@@ -193,27 +101,38 @@ export const workItems: WorkItem[] = [
     title: 'Nearme',
     org: 'DreamCare · 2021',
     href: 'https://play.google.com/store/apps/details?id=com.dcdevelopers.nearme',
-    cta: 'Play Store ↗',
+    cta: 'Play Store',
     description:
       'Home-services marketplace improved end to end — stability fixes, new features, and SEO on the companion web app that lifted performance by ~20% and improved acquisition.',
     stack: 'Flutter · Maps · SEO · web',
+    art: 'nearme',
   },
   {
     id: 'police-patil',
     title: 'Police Patil System',
     org: 'DreamCare · 2021',
     href: 'https://play.google.com/store/apps/details?id=com.dcdevelopers.policepatil',
-    cta: 'Play Store ↗',
+    cta: 'Play Store',
     description:
       '0→1 digitization of village-assigned activity tracking — mobile reporting plus a Flutter web dashboard with analytics for police administrators.',
     stack: 'Flutter · web dashboard · reporting',
+    art: 'patil',
+  },
+  {
+    id: 'graphql-network-devtools',
+    title: 'graphql_network_devtools',
+    org: 'Open source · pub.dev',
+    href: 'https://pub.dev/packages/graphql_network_devtools',
+    cta: 'pub.dev',
+    description: 'A Flutter DevTools extension that makes GraphQL requests easy to inspect and debug.',
+    stack: 'Flutter · Dart · DevTools · GraphQL',
   },
   {
     id: 'safepass',
     title: 'SafePass',
     org: 'Open source',
     href: 'https://github.com/pratikpwr/safepass',
-    cta: 'GitHub ↗',
+    cta: 'GitHub',
     description:
       'Encrypted offline password manager with local-only storage and a built-in random password generator — security without a cloud dependency.',
     stack: 'Flutter · Dart · Bloc · Encrypt · Hive',
@@ -223,7 +142,7 @@ export const workItems: WorkItem[] = [
     title: 'College Buddy',
     org: 'Open source',
     href: 'https://github.com/pratikpwr/TimeTable-APP',
-    cta: 'GitHub ↗',
+    cta: 'GitHub',
     description:
       'Campus timetable and notice app — students see current and upcoming lectures; teachers upload timetables, assignments, and announcements.',
     stack: 'Flutter · Dart · Bloc · Flask · Python',
@@ -233,7 +152,7 @@ export const workItems: WorkItem[] = [
     title: 'SwipeUp News',
     org: 'Open source',
     href: 'https://github.com/pratikpwr/SwipeUp-News',
-    cta: 'GitHub ↗',
+    cta: 'GitHub',
     description:
       'Category-based news reader with detailed article views, powered by NewsAPI.org for live headlines and search.',
     stack: 'Flutter · Dart · REST API',
@@ -242,7 +161,7 @@ export const workItems: WorkItem[] = [
 
 export const experience: ExperienceItem[] = [
   {
-    year: "'25",
+    year: '2025',
     period: 'Aug 2025 — now · remote',
     company: 'Incubyte',
     companyHref: 'https://www.incubyte.co/',
@@ -262,7 +181,7 @@ export const experience: ExperienceItem[] = [
     ],
   },
   {
-    year: "'23",
+    year: '2023',
     period: 'Jul 2023 — Jun 2025 · USA, remote',
     company: 'eatOS',
     companyHref: 'https://www.eatos.com/',
@@ -282,7 +201,7 @@ export const experience: ExperienceItem[] = [
     ],
   },
   {
-    year: "'21",
+    year: '2021',
     period: 'Dec 2021 — Jul 2023 · Nashik',
     company: 'FarmSetu',
     companyHref: 'https://www.farmsetu.co/',
@@ -302,7 +221,7 @@ export const experience: ExperienceItem[] = [
     ],
   },
   {
-    year: "'21",
+    year: '2021',
     period: 'Jan — Nov 2021 · Pune',
     company: 'DreamCare Developers',
     companyHref: 'https://dreamcaredevelopers.com/',
@@ -328,27 +247,36 @@ export const methodQuote =
 
 export const methodItems: MethodItem[] = [
   {
-    number: '01',
     title: 'Agents in the loop',
     bodyHtml:
       'Cursor and Claude Code as daily drivers — scaffolding, refactors, first-pass reviews, and tools like <a href="https://nirmo.dev" target="_blank" rel="noopener noreferrer">Nirmo</a> that put LLMs inside the Flutter build loop.',
   },
   {
-    number: '02',
     title: 'Tests before trust',
     bodyHtml: 'TDD by default. AI maintains coverage; humans decide what “correct” means.',
   },
   {
-    number: '03',
     title: 'Tools worth shipping',
     bodyHtml:
       '<a href="https://pub.dev/packages/graphql_network_devtools" target="_blank" rel="noopener noreferrer">graphql_network_devtools</a> on pub.dev; Mason templates that erase boilerplate; Nirmo for prompt-to-Flutter prototyping.',
   },
   {
-    number: '04',
     title: 'Compounding learning',
     bodyHtml: 'An agent that distils PR-review history into shared team practice.',
   },
+];
+
+export const skills: SkillGroup[] = [
+  { name: 'Flutter', items: ['Dart', 'Android', 'iOS'] },
+  { name: 'Architecture', items: ['Clean Architecture', 'TDD', 'MVVM', 'MVP', 'MVC'] },
+  { name: 'State', items: ['Bloc', 'Riverpod', 'Provider'] },
+  { name: 'Payments', items: ['Stripe', 'Adyen', 'NFC', 'Card readers'] },
+  { name: 'AI tooling', items: ['Claude Code', 'Cursor', 'LLM integration'] },
+  { name: 'APIs', items: ['REST', 'GraphQL'] },
+  { name: 'Delivery', items: ['Firebase', 'CI/CD', 'Git', 'Jira', 'Bitbucket', 'FlutterFlow'] },
+  { name: 'Languages', items: ['Kotlin', 'Java', 'Swift', 'JavaScript', 'Python'] },
+  { name: 'Backend', items: ['Node.js', 'Flask'] },
+  { name: 'Data', items: ['SQLite', 'ObjectBox', 'Hive'] },
 ];
 
 export const contactLinks: ContactLink[] = [
@@ -371,13 +299,7 @@ export const contactLinks: ContactLink[] = [
     detail: 'X',
     external: true,
   },
-  {
-    href: 'https://drive.google.com/file/d/1leXRA5M61I4nziQzX8AtsRccU00caiI7/view?usp=sharing',
-    label: 'Résumé',
-    detail: 'PDF ↗',
-    external: true,
-  },
+  { href: '/Pratik-Pawar-Resume.pdf', label: 'Résumé', detail: 'PDF', external: true },
 ];
 
-export const resumeHref =
-  'https://drive.google.com/file/d/1leXRA5M61I4nziQzX8AtsRccU00caiI7/view?usp=sharing';
+export const resumeHref = '/Pratik-Pawar-Resume.pdf';

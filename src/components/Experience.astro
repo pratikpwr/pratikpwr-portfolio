@@ -2,28 +2,53 @@
 import { experience } from '../data/portfolio';
 ---
 
-<section id="experience" class="xp-sec wrap" aria-labelledby="xp-h">
-  <h2 id="xp-h" class="eyebrow">Experience — 2021 → present</h2>
-
-  {experience.map((job) => (
-    <article class="xp">
-      <div class="yr">
-        {job.year}<small>{job.period}</small>
-      </div>
-      <div class="xp-body">
-        <h3>
-          <a href={job.companyHref} target="_blank" rel="noopener noreferrer">
-            {job.company}
-          </a>
-        </h3>
-        <p class="role">{job.role}</p>
-        <p class="sum">{job.summary}</p>
-        <ul class="wins">
-          {job.wins.map((win) => (
-            <li set:html={win.html} />
-          ))}
-        </ul>
-      </div>
-    </article>
-  ))}
+<section id="experience" class="section" data-rail="Experience" aria-labelledby="experience-h">
+  <div class="wrap">
+    <h2 id="experience-h" class="poster title">Experience</h2>
+    <ol class="jobs">
+      {experience.map((job) => (
+        <li>
+          <p class="year mid" aria-hidden="true">{job.year}</p>
+          <div class="body">
+            <p class="label">{job.period}</p>
+            <h3 class="mid">
+              <a href={job.companyHref} target="_blank" rel="noopener noreferrer">{job.company}</a>
+            </h3>
+            <p class="role">{job.role}</p>
+            <p class="sum">{job.summary}</p>
+            <ul class="wins">
+              {job.wins.map((win) => <li set:html={win.html} />)}
+            </ul>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
 </section>
+
+<style>
+  .jobs { margin-top: 56px; }
+  .jobs > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: 16px 48px;
+    align-items: start;
+    padding: 44px 0;
+    border-top: 1px solid var(--line);
+  }
+  .year { font-size: clamp(88px, 12vw, 190px); line-height: 0.86; }
+  .body { display: grid; gap: 12px; max-width: 64ch; }
+  h3 { font-size: clamp(36px, 4vw, 56px); }
+  h3 a { text-decoration: none; transition: color 0.3s; }
+  h3 a:hover { color: var(--accent); }
+  .role { font-weight: 500; }
+  .sum { color: var(--soft); font-size: 15px; }
+  .wins { display: grid; gap: 10px; margin-top: 8px; font-size: 15px; }
+  .wins li { position: relative; padding-left: 28px; }
+  .wins li::before { content: ''; position: absolute; left: 0; top: 0.75em; width: 16px; height: 1.5px; background: var(--accent); }
+  .wins :global(a:hover) { color: var(--accent); }
+
+  @media (max-width: 800px) {
+    .jobs > li { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

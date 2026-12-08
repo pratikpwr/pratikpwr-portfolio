@@ -1,0 +1,164 @@
+---
+import { contactLinks } from '../data/portfolio';
+
+const accessKey = import.meta.env.PUBLIC_WEB3FORMS_ACCESS_KEY;
+const thanksUrl = new URL('/thanks', Astro.site ?? 'https://pratikpwr.me').href;
+const year = new Date().getFullYear();
+---
+
+<section id="contact" class="section contact" data-rail="Contact" aria-labelledby="contact-h">
+  <svg class="thread" viewBox="0 0 250 200" fill="none" aria-hidden="true">
+    <path d="M262 22C214 30 150 50 130 58" stroke-width="2.2" />
+    <path d="M130 58C96 72 112 88 150 82" stroke-width="1.1" opacity="0.7" />
+    <path d="M150 82C172 78 190 70 204 66" stroke-width="0.7" opacity="0.3" />
+    <circle cx="204" cy="66" r="2.8" />
+  </svg>
+
+  <div class="wrap">
+    <h2 id="contact-h" class="poster title">Say hello</h2>
+    <p class="lede">Open to remote work. Tell me what you are building and I'll reply within a day or two.</p>
+    <a class="mail mid" href="mailto:pratiksatishpawar@gmail.com">pratiksatishpawar@gmail.com</a>
+
+    <div class="grid">
+      <form class="form" action="https://api.web3forms.com/submit" method="POST" aria-label="Contact form" data-contact-form>
+        {accessKey ? (
+          <input type="hidden" name="access_key" value={accessKey} />
+        ) : (
+          <p class="warning" role="status">
+            The contact form is not available right now. Email pratiksatishpawar@gmail.com instead.
+          </p>
+        )}
+        <input type="hidden" name="subject" value="New message from pratikpwr.me" />
+        <input type="hidden" name="from_name" value="pratikpwr.me — portfolio" />
+        <input type="hidden" name="redirect" value={thanksUrl} />
+        <input type="checkbox" name="botcheck" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <div class="field">
+          <label class="label" for="f-name">Name</label>
+          <input id="f-name" type="text" name="name" required maxlength="120" autocomplete="name" />
+        </div>
+        <div class="field">
+          <label class="label" for="f-email">Email</label>
+          <input id="f-email" type="email" name="email" required maxlength="200" autocomplete="email" />
+        </div>
+        <div class="field">
+          <label class="label" for="f-msg">Message</label>
+          <textarea id="f-msg" name="message" rows="4" required maxlength="5000"></textarea>
+        </div>
+        <button class="cta" type="submit" disabled={!accessKey} data-submit>Send message</button>
+        <p class="status" role="status" aria-live="polite" data-form-status></p>
+      </form>
+
+      <ul class="links">
+        {contactLinks.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              target={link.external ? '_blank' : undefined}
+              rel={link.external ? 'noopener noreferrer' : undefined}
+            >
+              <span>{link.label}</span>
+              <span class="label">{link.detail}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <footer class="label">
+      <span>© {year} Pratik Pawar · Nashik, India</span>
+      <a href="#top">Back to top</a>
+    </footer>
+  </div>
+</section>
+
+<script>
+  // Send the form with fetch so the visitor stays on the page and sees a clear result.
+  // Without JavaScript, the form posts natively and Web3Forms redirects to /thanks.
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  const status = form?.querySelector<HTMLElement>('[data-form-status]');
+  const submit = form?.querySelector<HTMLButtonElement>('[data-submit]');
+
+  if (form && status && submit && !submit.disabled) {
+    const idleLabel = submit.textContent ?? 'Send message';
+
+    const setStatus = (text: string) => {
+      status.textContent = text;
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+
+      submit.disabled = true;
+      submit.textContent = 'Sending…';
+      setStatus('');
+
+      try {
+        const payload = Object.fromEntries(new FormData(form));
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const result = await response.json().catch(() => ({}));
+
+        if (response.ok && result.success) {
+          form.reset();
+          window.location.assign('/thanks');
+          return;
+        }
+        setStatus(
+          result.message
+            ? `The message did not send: ${result.message}. Please try again or email me directly.`
+            : 'The message did not send. Please try again or email me directly.',
+        );
+      } catch {
+        setStatus('The network is not available. Please try again or email me directly.');
+      }
+
+      submit.disabled = false;
+      submit.textContent = idleLabel;
+    });
+  }
+</script>
+
+<style>
+  .contact { overflow: clip; padding-bottom: 32px; }
+  .thread { position: absolute; right: 0; top: 0; width: min(46vw, 420px); stroke: var(--accent); stroke-linecap: round; pointer-events: none; }
+  .thread circle { fill: var(--accent); stroke: none; }
+  .title { position: relative; }
+  .lede { max-width: 34ch; margin-top: 24px; }
+  .mail { display: inline-block; margin-top: 28px; font-size: clamp(26px, 5vw, 72px); text-transform: none; overflow-wrap: anywhere; text-decoration-thickness: 1px; text-underline-offset: 0.18em; transition: color 0.3s; }
+  .mail:hover { color: var(--accent); }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 56px clamp(40px, 7vw, 120px); margin-top: 72px; align-items: start; }
+  .form { display: grid; gap: 28px; justify-items: start; }
+  .field { display: grid; gap: 6px; width: 100%; }
+  .field input,
+  .field textarea {
+    width: 100%;
+    padding: 4px 0 8px;
+    border: 0;
+    border-bottom: 1px solid var(--ink);
+    border-radius: 0;
+    background: none;
+    color: var(--ink);
+    font: 400 18px/1.5 var(--sans);
+  }
+  .field textarea { resize: vertical; min-height: 120px; }
+  .field input:focus-visible, .field textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  .status:empty { display: none; }
+  .status, .warning { font-size: 14px; }
+
+  .links { border-top: 1px solid var(--line); }
+  .links a { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px 16px; padding: 18px 0; border-bottom: 1px solid var(--line); text-decoration: none; transition: color 0.3s; }
+  .links a:hover { color: var(--accent); }
+
+  footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: var(--space); }
+  footer a { text-decoration: none; }
+  footer a:hover { color: var(--accent); }
+
+  @media (max-width: 800px) {
+    .grid { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

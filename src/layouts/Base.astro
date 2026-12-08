@@ -1,5 +1,12 @@
 ---
-import { Font } from 'astro:assets';
+import '@fontsource/bebas-neue/latin-400.css';
+import '@fontsource/sofia-sans-extra-condensed/latin-500.css';
+import '@fontsource/geist/latin-400.css';
+import '@fontsource/geist/latin-500.css';
+import '@fontsource/geist-mono/latin-400.css';
+import '@fontsource/geist-mono/latin-500.css';
+import '@fontsource/dm-serif-display/latin-400.css';
+import '@fontsource/dm-serif-display/latin-400-italic.css';
 import '../styles/global.css';
 import { workItems } from '../data/portfolio';
 
@@ -46,7 +53,7 @@ const siteUrl = Astro.site ?? new URL('https://pratikpwr.me');
 const canonical = new URL(Astro.url.pathname, siteUrl);
 // Social preview card (1200 × 630). Regenerate with `npm run og`.
 const ogImage = new URL('/og.jpg', siteUrl);
-const ogImageAlt = 'Pratik Pawar — Senior Flutter Developer. Built to ship.';
+const ogImageAlt = 'Pratik Pawar, Senior Flutter Developer';
 const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '';
 
 const robotsContent = noindex
@@ -182,7 +189,7 @@ const jsonLd = {
     <meta name="keywords" content={keywords} />
     <meta name="author" content="Pratik Pawar" />
     <meta name="robots" content={robotsContent} />
-    <meta name="theme-color" content="#17171A" />
+    <meta name="theme-color" content="#ECEAE2" />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/png" href="/icon-p.png?v=3" />
     <link rel="icon" href="/favicon.ico?v=3" sizes="any" />
@@ -225,15 +232,12 @@ const jsonLd = {
       data-website-id="4mxyzx9aqr64k7wm"
       data-domains="pratikpwr.me"
     ></script>
-
-    <Font cssVariable="--font-sans" preload />
-    <Font cssVariable="--font-serif" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to main content</a>
     <slot />
     <script>
-      import '../scripts/motion.js';
+      import '../scripts/site.js';
     </script>
   </body>
 </html>

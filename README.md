@@ -3,19 +3,22 @@
 Portfolio of **Pratik Pawar**, Senior Flutter Developer (Nashik, India).
 
 The site uses [Astro 7](https://astro.build). Astro builds static HTML with
-optimized images and self-hosted fonts. A motion layer (GSAP ScrollTrigger and
-Lenis) adds the animations. The page is fully readable with JavaScript off. If
-the visitor asks for reduced motion, the site turns the animations off.
+self-hosted fonts. A small script () adds the motion. The page
+is fully readable with JavaScript off. If the visitor asks for reduced motion, the
+site turns the animations off.
 
 ## Design
 
-The design is editorial and monochrome:
+"Warm paper, tall caps, one blue thread":
 
-- A grain-white canvas, Instrument Sans and Instrument Serif, and red accents.
-- A layered Sahyadri ridge in the hero, with clouds that move at their own speed.
-- A pinned showcase on desktop, where two red shapes change form between the
-  five areas of work. On phones and tablets, each area is a stacked card.
-- A trailing cursor dot on devices with a mouse.
+- Paper  and ink . Blue  is only for the thread, progress,
+  hover and focus.
+- Bebas Neue and Sofia Sans Extra Condensed for display, Geist for text, Geist
+  Mono for small labels, DM Serif Display on the Nirmo screen only.
+- Whole screens change mood: a night screen for the numbers and an orange screen
+  for Nirmo.
+- The project pictures are drawings in . To use
+  a screenshot, replace  in  with an .
 
 ## Develop
 
@@ -38,15 +41,17 @@ If Playwright cannot find a browser, run `npx playwright install chromium` once.
 
 | Path | What it holds |
 |---|---|
-| `src/data/portfolio.ts` | All page content: about, stats, showcase, work, experience, contact. |
-| `src/components/` | One Astro component per section. |
-| `src/styles/global.css` | Design tokens, layout, and the responsive rules. |
-| `src/scripts/motion.js` | GSAP, Lenis, the showcase pin, and in-page anchor scrolling. |
-| `src/assets/fonts/` | Instrument Sans and Instrument Serif (latin subset, SIL Open Font License). |
-| `scripts/og.mjs` | Renders the 1200 × 630 social preview image. |
-| `Caddyfile` | Production server: caching, security headers, `www` redirect, 404 page. |
+|  | Page content: stats, work, experience, skills, contact. |
+|  | One Astro component per section, with its styles. |
+|  | Design tokens, base type and shared controls. |
+|  | The thread, progress rail, headline fill and number count-up. |
+|  | The résumé. Replace the file to update it. |
+|  | Renders the 1200 × 630 social preview image. |
+|  | Production server: caching, security headers,  redirect, 404 page. |
 
 ## Deploy (Railway)
+
+The production service builds from the `main` branch on every push.
 
 Railway hosts the site at `pratikpwr.me` and `www.pratikpwr.me`. Railpack builds
 the static site and serves `dist/` with Caddy (`railway.toml`, `Staticfile`,
@@ -73,6 +78,7 @@ static Caddy deploy.
 - Sends `www.pratikpwr.me` to `https://pratikpwr.me` with a permanent redirect.
 - Caches `/_astro/*` files for one year. Their names contain a content hash.
 - Makes pages revalidate on every visit, so a new deploy shows at once.
+- Marks Railway's own `*.up.railway.app` domains `noindex`.
 - Sends security headers, including a Content Security Policy. The policy
   allows only two third parties: Umami analytics and the Web3Forms API. If you
   add a new third-party script or API, add its origin to the policy.
@@ -99,4 +105,4 @@ builds do not send data.
 
 ---
 
-© Pratik Pawar. Typeset in Instrument Sans and Instrument Serif.
+© Pratik Pawar.

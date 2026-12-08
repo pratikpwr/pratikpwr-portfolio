@@ -1,78 +1,53 @@
-export interface AppLink {
+export type StatItem = {
+  value: number;
+  prefix?: string;
+  suffix?: string;
   label: string;
-  href: string;
-}
+  detail: string;
+};
 
-export interface SceneMeta {
-  label: string;
-  value: string;
-  /** Optional metric rendered in red serif emphasis */
-  highlight?: string;
-  highlightPosition?: 'before' | 'after';
-}
+export type ArtKind = 'care' | 'pos' | 'kitchen' | 'farm' | 'patil' | 'nearme';
 
-export interface ShowcaseScene {
-  id: string;
-  /** CSS scene class used by motion styles (s1–s5) */
-  sceneClass: string;
-  title: string;
-  ghost: string;
-  indexLabel: string;
-  image: 'seedpods' | 'seedhead' | 'grass' | 'leaf' | 'fern';
-  apps: AppLink[];
-  meta: SceneMeta[];
-}
-
-export interface WorkItem {
+export type WorkItem = {
   id: string;
   title: string;
   org: string;
   href: string;
   cta: string;
-  /** Short project blurb shown under the title */
   description: string;
-  /** Optional tech stack line */
-  stack?: string;
-}
+  stack: string;
+  /** Items with art show as cards. All other items show as rows. */
+  art?: ArtKind;
+};
 
-export interface StatItem {
-  value: string;
-  suffix?: string;
-  label: string;
-  detail: string;
-}
+export type SkillGroup = {
+  name: string;
+  items: string[];
+};
 
-export interface AboutMetaRow {
-  label: string;
-  /** HTML fragment for the definition value (allows <b>) */
-  valueHtml: string;
-}
-
-export interface ExperienceWin {
-  /** HTML fragment for list item content */
-  html: string;
-}
-
-export interface ExperienceItem {
+export type ExperienceItem = {
   year: string;
   period: string;
   company: string;
   companyHref: string;
   role: string;
   summary: string;
-  wins: ExperienceWin[];
-}
+  wins: Array<{ html: string }>;
+};
 
-export interface MethodItem {
-  number: string;
+export type MethodItem = {
   title: string;
-  /** HTML fragment for body copy */
   bodyHtml: string;
-}
+};
 
-export interface ContactLink {
+export type AboutMetaRow = {
+  label: string;
+  valueHtml: string;
+};
+
+export type ContactLink = {
   href: string;
   label: string;
   detail: string;
   external?: boolean;
-}
+};

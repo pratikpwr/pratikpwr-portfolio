@@ -24,6 +24,10 @@
 	@www host www.pratikpwr.me
 	redir @www https://pratikpwr.me{uri} permanent
 
+	# Keep Railway's own domains (previews and the service URL) out of search results.
+	@railway host *.up.railway.app
+	header @railway X-Robots-Tag "noindex"
+
 	header {
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "strict-origin-when-cross-origin"

@@ -1,18 +1,30 @@
 ---
 import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
+import Rail from '../components/Rail.astro';
 import Hero from '../components/Hero.astro';
-import Sections from '../components/Sections.astro';
-import ContactSection from '../components/ContactSection.astro';
+import About from '../components/About.astro';
+import Numbers from '../components/Numbers.astro';
+import Nirmo from '../components/Nirmo.astro';
+import Work from '../components/Work.astro';
+import Skills from '../components/Skills.astro';
+import Experience from '../components/Experience.astro';
+import Contact from '../components/Contact.astro';
 ---
 
 <Base>
   <Nav />
+  <Rail />
   <main id="main">
     <div id="top">
       <Hero />
-      <Sections />
-      <ContactSection />
+      <About />
+      <Numbers />
+      <Nirmo />
+      <Work />
+      <Skills />
+      <Experience />
+      <Contact />
     </div>
   </main>
 </Base>

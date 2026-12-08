@@ -1,0 +1,35 @@
+---
+import { workItems } from '../data/portfolio';
+
+const nirmo = workItems.find((item) => item.id === 'nirmo')!;
+---
+
+<section id="nirmo" class="section flare" data-theme="flare" data-rail="Nirmo" aria-labelledby="nirmo-h">
+  <div class="wrap copy">
+    <div class="top">
+      <span class="badge poster">My tool</span>
+      <span class="logo">{nirmo.title}</span>
+    </div>
+    <h2 id="nirmo-h">Turn a <em>prompt</em> into a working Flutter app.</h2>
+    <p class="desc">{nirmo.description}</p>
+    <p class="label">{nirmo.stack}</p>
+    <a class="cta" href={nirmo.href} target="_blank" rel="noopener noreferrer">Visit nirmo.dev</a>
+  </div>
+</section>
+
+<style>
+  .flare { display: flex; align-items: center; min-height: 100svh; }
+  .copy { display: grid; gap: clamp(22px, 4vh, 34px); justify-items: start; }
+  .top { display: flex; align-items: center; gap: 24px; }
+  .badge { padding: 0.62em 1em 0.5em; border-radius: 999px; background: var(--black); color: #fff; font-size: 15px; letter-spacing: 0.08em; line-height: 1; }
+  .logo { font: 400 clamp(38px, 4vw, 52px)/1 var(--serif); }
+  h2 {
+    max-width: 11em;
+    color: #fff;
+    font: 400 clamp(52px, 8.4vw, 128px)/0.94 var(--serif);
+    font-synthesis: none;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .desc { max-width: 46ch; font-size: clamp(17px, 1.4vw, 19px); }
+</style>

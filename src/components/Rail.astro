@@ -1,0 +1,48 @@
+---
+// Progress rail. It reads the sections that carry data-rail and follows the scroll.
+// Decorative: the menu is the real navigation.
+---
+
+<div class="rail" aria-hidden="true" data-rail-hud>
+  <span class="fill"></span>
+  <span class="dot"></span>
+  <span class="tag label"><span data-rail-number>01</span><b data-rail-name>Home</b></span>
+</div>
+
+<style>
+  .rail {
+    --p: 0;
+    position: fixed;
+    right: 22px;
+    top: 84px;
+    bottom: 22px;
+    z-index: 10;
+    width: 1px;
+    background: var(--line);
+    pointer-events: none;
+  }
+  .fill { position: absolute; left: -0.5px; right: -0.5px; top: 0; height: calc(var(--p) * 100%); background: var(--accent); }
+  .dot {
+    position: absolute;
+    left: -4px;
+    top: calc(var(--p) * 100%);
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+    transform: translateY(-50%);
+  }
+  .tag {
+    position: absolute;
+    right: 14px;
+    top: calc(var(--p) * 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    white-space: nowrap;
+    transform: translateY(-50%);
+  }
+  .tag b { color: var(--ink); }
+  @media (max-width: 899px) { .rail { display: none; } }
+  :global(html:not(.js)) .rail { display: none; }
+</style>
