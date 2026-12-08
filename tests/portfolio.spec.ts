@@ -1,6 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const sections = ['about', 'journey', 'craft', 'work', 'nirmo', 'contact'];
+const sections = ['about', 'journey', 'rides', 'craft', 'work', 'nirmo', 'contact'];
+const stories = [
+  { slug: 'ladakh', title: 'Ladakh' },
+  { slug: 'goa', title: 'Goa' },
+  { slug: 'weekends', title: 'Weekends near Nashik' },
+];
 const PAPER = 'rgb(236, 234, 226)';
 const NIGHT = 'rgb(11, 12, 11)';
 
@@ -22,9 +27,9 @@ async function openMenu(page: Page) {
 const paperColour = (page: Page) =>
   page.evaluate(() => document.documentElement.style.getPropertyValue('--paper'));
 
-/** Position and size of what the thread canvas holds right now. */
-const threadInk = (page: Page) =>
-  page.locator('canvas[data-thread]').evaluate((canvas: HTMLCanvasElement) => {
+/** Position and size of what the road canvas holds right now. */
+const roadInk = (page: Page) =>
+  page.locator('canvas[data-road]').evaluate((canvas: HTMLCanvasElement) => {
     const { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height);
     let pixels = 0;
     let position = 0;
@@ -79,14 +84,54 @@ test.describe('camera flight', () => {
     await expect(page.locator('#top')).toHaveCSS('opacity', '0');
   });
 
-  test('the thread is drawn and moves with the scroll', async ({ page }) => {
+  test('the road is drawn and moves with the scroll', async ({ page }) => {
     await open(page);
-    await expect.poll(async () => (await threadInk(page)).pixels).toBeGreaterThan(500);
+    await expect.poll(async () => (await roadInk(page)).pixels).toBeGreaterThan(500);
     // Let the opening draw-in finish before comparing.
     await page.waitForTimeout(2800);
-    const before = await threadInk(page);
+    const before = await roadInk(page);
     await page.evaluate(() => window.scrollTo({ top: innerHeight * 0.8, behavior: 'instant' }));
-    await expect.poll(async () => (await threadInk(page)).position).not.toBe(before.position);
+    await expect.poll(async () => (await roadInk(page)).position).not.toBe(before.position);
+  });
+
+  test('the rider stays on the screen in every scene', async ({ page }) => {
+    test.slow();
+    await open(page);
+    // The road draws itself in first; the rider joins it part of the way through.
+    await expect(page.locator('canvas[data-road]')).toHaveAttribute('data-rider', /\d+,\d+/);
+    const { width, height } = page.viewportSize()!;
+    const stages = page.locator('[data-stage]');
+    for (let i = 1; i < (await stages.count()); i++) {
+      const top = Number(await stages.nth(i).getAttribute('data-at'));
+      await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top);
+      await expect(page.locator('html')).not.toHaveClass(/\bmoving\b/);
+      await expect(stages.nth(i)).toHaveClass(/\blive\b/);
+      const [x, y] = (await page.locator('canvas[data-road]').getAttribute('data-rider'))!.split(',').map(Number);
+      expect(x, `rider x in scene ${i}`).toBeGreaterThan(0);
+      expect(x, `rider x in scene ${i}`).toBeLessThan(width);
+      expect(y, `rider y in scene ${i}`).toBeGreaterThan(height / 2);
+      expect(y, `rider y in scene ${i}`).toBeLessThanOrEqual(height);
+    }
+  });
+
+  for (const id of ['ladakh', 'nirmo']) {
+    test(`the ${id} screen fills the whole window`, async ({ page }) => {
+      await open(page, `/#${id}`);
+      await expect(page.locator('html')).not.toHaveClass(/\bmoving\b/);
+      const box = (await page.locator(`#${id} [data-panel]`).boundingBox())!;
+      const { width, height } = page.viewportSize()!;
+      expect(box.height).toBeGreaterThanOrEqual(height - 1);
+      expect(box.width).toBeGreaterThanOrEqual(width - 1);
+    });
+  }
+
+  test('a ride story opens from its scene, and Back returns there', async ({ page }) => {
+    await open(page, '/#ladakh-route');
+    await page.getByRole('link', { name: 'Read the Ladakh story' }).click();
+    await expect(page).toHaveURL(/\/rides\/ladakh\/$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Ladakh' })).toBeVisible();
+    await page.goBack();
+    await expect(page.locator('#ladakh-route')).toHaveClass(/\blive\b/);
   });
 
   test('menu reaches every section', async ({ page }) => {
@@ -222,13 +267,13 @@ test.describe('camera flight', () => {
     await expect(page).not.toHaveURL(/#about$/);
   });
 
-  test('a resized desktop window redraws the thread at the new size', async ({ page, isMobile }) => {
+  test('a resized desktop window redraws the road at the new size', async ({ page, isMobile }) => {
     test.skip(!!isMobile, 'phones ignore small height changes on purpose');
     await page.setViewportSize({ width: 1280, height: 720 });
     await open(page);
     await page.setViewportSize({ width: 1280, height: 640 });
     await expect
-      .poll(() => page.locator('canvas[data-thread]').evaluate((c: HTMLCanvasElement) => c.height / devicePixelRatio))
+      .poll(() => page.locator('canvas[data-road]').evaluate((c: HTMLCanvasElement) => c.height / devicePixelRatio))
       .toBe(640);
   });
 
@@ -278,7 +323,7 @@ test.describe('content', () => {
     await expect(page.locator('#about')).toContainText('HealthTech');
     await expect(page.locator('main')).toContainText(/2018[\s\S]*DreamCare[\s\S]*FarmSetu[\s\S]*eatOS[\s\S]*Incubyte/);
     const headings = await page.locator('main h2').allTextContents();
-    const order = ['The journey', 'What I do', 'Selected', 'Let’s build'].map((start) =>
+    const order = ['The road', 'Two wheels', 'Weekends', 'Goa', 'Ladakh', 'What I do', 'Selected', 'Let’s build'].map((start) =>
       headings.findIndex((text) => text.replace(/\s+/g, ' ').includes(start)),
     );
     expect(order.every((at) => at >= 0), `missing heading in ${headings.join(' | ')}`).toBe(true);
@@ -329,12 +374,41 @@ test.describe('content', () => {
   });
 });
 
+test.describe('ride stories', () => {
+  for (const { slug, title } of stories) {
+    test(`${title} has its own page, marked as a draft`, async ({ page }) => {
+      const response = await page.goto(`/rides/${slug}/`);
+      expect(response!.status()).toBe(200);
+      await expect(page).toHaveTitle(new RegExp(title));
+      await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+      await expect(page.getByText('This story is still being written')).toBeVisible();
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+      await expect(page.locator('html')).not.toHaveClass(/\bis3d\b/);
+      await expect(page.getByRole('link', { name: 'Back to the road' })).toHaveAttribute('href', '/#rides');
+      await expectNoOverflow(page);
+    });
+  }
+
+  test('draft stories stay out of the sitemap', async ({ request }) => {
+    const sitemap = await (await request.get('/sitemap-0.xml')).text();
+    expect(sitemap).toContain('https://pratikpwr.me/');
+    expect(sitemap).not.toContain('/rides/');
+  });
+
+  test('the home page links to every story', async ({ page }) => {
+    await page.goto('/');
+    for (const { slug } of stories) {
+      await expect(page.locator(`main a[href="/rides/${slug}/"]`)).toBeAttached();
+    }
+  });
+});
+
 test.describe('without the flight', () => {
   test('reduced motion shows a plain page with everything in place', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
     await expect(page.locator('html')).not.toHaveClass(/\bis3d\b/);
-    await expect(page.locator('canvas[data-thread]')).toBeHidden();
+    await expect(page.locator('canvas[data-road]')).toBeHidden();
     await expect(page.locator('#numbers [data-count="11"]')).toHaveText('11');
     await expect(page.locator('.site-header')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await expectHeroTextBelowName(page);

@@ -1,7 +1,7 @@
 // The camera flight. Scrolling moves a camera forward; each scene grows out of the
 // distance, holds, then rushes past. Without this script (or with reduced motion)
 // the scenes are ordinary sections in a normal page.
-import { buildThread, drawThread } from './thread.js';
+import { buildRoad, drawRoad } from './road.js';
 
 const IN = 1; // scroll (in viewport heights) a scene takes to arrive
 const OUT = 0.8; // and to fly past
@@ -14,7 +14,7 @@ const stages = [...document.querySelectorAll('[data-stage]')];
 if (root.classList.contains('is3d') && stages.length) fly();
 
 function fly() {
-  const canvas = document.querySelector('[data-thread]');
+  const canvas = document.querySelector('[data-road]');
   const spacer = document.querySelector('[data-spacer]');
   const rail = document.querySelector('[data-rail-hud]');
   const header = document.querySelector('[data-header]');
@@ -42,7 +42,7 @@ function fly() {
   });
   const last = scenes[scenes.length - 1];
 
-  const thread = buildThread(
+  const road = buildRoad(
     scenes.map((s, i) => ({
       shape: s.el.dataset.line,
       anchor: i === 0 ? 0 : s === last ? s.start + s.hold : s.start + s.hold / 2,
@@ -105,7 +105,7 @@ function fly() {
   /* ---------- colours: paper fades to night and back ---------- */
   const paper = { '--paper': [236, 234, 226], '--ink': [18, 20, 19], '--soft': [94, 99, 96], '--line': [211, 208, 198], '--accent': [34, 52, 224] };
   const night = { '--paper': [11, 12, 11], '--ink': [241, 241, 238], '--soft': [154, 160, 156], '--line': [42, 45, 43], '--accent': [124, 138, 255] };
-  let accent = 'rgb(34, 52, 224)';
+  const colors = { paper: 'rgb(236, 234, 226)', ink: 'rgb(18, 20, 19)', accent: 'rgb(34, 52, 224)', flare: '#f47920' };
   let lastShade = -1;
 
   function shade(amount) {
@@ -114,7 +114,8 @@ function fly() {
     for (const key of Object.keys(paper)) {
       const mix = paper[key].map((v, i) => Math.round(lerp(v, night[key][i], amount)));
       root.style.setProperty(key, `rgb(${mix.join(', ')})`);
-      if (key === '--accent') accent = `rgb(${mix.join(', ')})`;
+      const name = key.slice(2);
+      if (name in colors) colors[name] = `rgb(${mix.join(', ')})`;
     }
   }
 
@@ -184,6 +185,7 @@ function fly() {
   function render(camera) {
     let dusk = 0;
     let covered = 0;
+    let coverTheme = '';
 
     for (const s of scenes) {
       const end = s.start + s.hold;
@@ -205,7 +207,7 @@ function fly() {
       if (s.night) dusk = Math.max(dusk, clamp(1.25 - Math.abs(p) * 1.5));
 
       if (s.fx === 'flare') {
-        // An orange circle opens to fill the screen, then the whole panel tips away.
+        // A circle opens to fill the screen, then the whole panel tips away.
         const open = clamp((p + 0.85) / 0.55);
         const leave = clamp(p);
         const panel = s.el.querySelector('[data-panel]');
@@ -216,7 +218,11 @@ function fly() {
           : '';
         s.el.style.setProperty('--reveal', clamp((p + 0.34) / 0.3).toFixed(3));
         if (s.fit) s.fit.style.transform = s.base < 1 ? `scale(${s.base})` : '';
-        covered = Math.max(covered, p < 0 ? clamp((open - 0.8) * 5) : clamp(1 - leave * 6));
+        const cover = p < 0 ? clamp((open - 0.8) * 5) : clamp(1 - leave * 6);
+        if (cover > covered) {
+          covered = cover;
+          coverTheme = panel.dataset.theme ?? '';
+        }
         type(s);
       } else if (s.fx === 'drop') {
         s.el.style.opacity = String(clamp((p + 0.45) * 2.5));
@@ -237,14 +243,15 @@ function fly() {
     }
 
     shade(dusk);
-    const theme = covered > 0.5 ? 'flare' : '';
+    const theme = covered > 0.5 ? coverTheme : '';
     for (const el of [header, rail]) {
       if (!el) continue;
       if (theme) el.dataset.theme = theme;
       else delete el.dataset.theme;
     }
     updateRail(camera);
-    drawThread(context, thread, { camera, width, height, color: accent, drawn });
+    const rider = drawRoad(context, road, { camera, width, height, colors, drawn });
+    canvas.dataset.rider = rider ? rider.map(Math.round).join(',') : '';
   }
 
   /* ---------- loop: the camera eases after the scroll position ---------- */

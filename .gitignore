@@ -9,6 +9,9 @@ test-results/
 playwright-report/
 blob-report/
 
+# Original photos. They carry location data; only `npm run photos` output is committed.
+/photos/
+
 _bmad/
 _bmad-output/
 .agents/

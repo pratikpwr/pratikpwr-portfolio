@@ -17,7 +17,7 @@ let n = 0;
   <div class="foot">
     <div class="intro">
       <p class="label">Senior Flutter developer · since 2021</p>
-      <p>Fast, tested, store-ready Flutter apps for HealthTech, payments, agri-tech and restaurant tech.</p>
+      <p>Store-ready Flutter apps by week. A motorcycle and a camera by weekend.</p>
     </div>
     <a class="cue label" href="#about"><i aria-hidden="true"></i>Scroll to explore</a>
   </div>
@@ -111,6 +111,11 @@ let n = 0;
     .numbers li:nth-child(2) { justify-self: end; }
     /* Lift the name so the text under it has room on short phones. */
     :global(html.is3d) .hero .name { margin-bottom: 18vh; }
+  }
+  /* On tall phones the words sit higher, leaving the foot of the screen to the rider. */
+  @media (max-width: 800px) and (min-height: 700px) {
+    :global(html.is3d) .hero .name { margin-bottom: 30vh; }
+    :global(html.is3d) .foot { bottom: 18vh; }
   }
   @media (max-height: 500px) {
     .hero .name { flex-direction: row; gap: 0.17em; font-size: min(15vw, 30vh); }

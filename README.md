@@ -1,39 +1,72 @@
 # pratikpwr.me — Portfolio
 
-Portfolio of **Pratik Pawar**, Senior Flutter Developer (Nashik, India).
+Portfolio of **Pratik Pawar**, Senior Flutter Developer (Nashik, India), who also
+rides a motorcycle.
 
 The site uses [Astro 7](https://astro.build). Astro builds static HTML with
 self-hosted fonts. The home page is told as one scroll: a camera flies through the
-story, scene by scene, and a blue thread runs behind it. No animation libraries.
+story, scene by scene, along one winding road with a rider on it. No animation
+libraries.
 
 With JavaScript off, or when the visitor asks for reduced motion, the same scenes
 are a normal page of stacked sections.
 
 ## The story, in order
 
-Name, about, numbers, the journey year by year, life beyond code, what I do, six
-projects, Nirmo, contact.
+Name, about, numbers, the road year by year, the bike, weekend rides, Goa, Ladakh,
+life beyond code, what I do, six projects, Nirmo, contact. Each trip also has its
+own story page at `/rides/<name>/`.
+
+## Add your photos
+
+1. Put originals in `photos/<set>/`. The sets are `me`, `bike`, `ladakh`, `goa`
+   and `weekends`. A transparent cut-out of yourself works best for `me`.
+2. Run `npm run photos`.
+3. Commit what appears in `src/assets/photos/`.
+
+The script resizes each photo and removes its location and camera data. The
+`photos/` folder is ignored by git, because this repository is public and
+originals say where they were taken. File name order is display order: the first
+photo of a trip is its cover, and the rest appear on its story page.
+
+## Write a trip story
+
+Each file in `src/content/trips/` is one story page. Write under the headings, then
+remove `draft: true`. While a story is a draft, its page says so, search engines
+skip it and it stays out of the sitemap.
+
+A new file gets a page by itself. To show it in the home page scroll as well, add a
+scene in `src/components/scenes/Rides.astro`.
+
+## Check before this goes live
+
+| What | Where |
+|---|---|
+| The Ladakh route and dates come from the trip **plan**. Correct what changed. | `src/content/trips/ladakh.md` |
+| Weekend ride names and months come from video folder names. | `src/content/trips/weekends.md` |
+| Goa has no date, route or story yet. | `src/content/trips/goa.md` |
+| The bike's name and story; about, milestone and "beyond code" lines. | `src/data/story.ts` |
 
 ## Stand-ins to replace
 
 | What | Where |
 |---|---|
-| The photo (a drawn figure) | `src/components/Portrait.astro` |
-| About text, milestone lines, "beyond code" lines | `src/data/story.ts` |
+| Drawn figure, motorcycle and landscapes | Add photos (above) |
 | Stickers (microphone, mug) | `src/components/scenes/Craft.astro` |
 | Project pictures (drawings) | `src/components/ProjectArt.astro` |
 | Nirmo mock (in place of a product video) | `src/components/scenes/Finale.astro` |
 
 ## Design
 
-"Warm paper, tall caps, one blue thread":
+"Warm paper, tall caps, one road":
 
-- Paper `#ECEAE2` and ink `#121413`. Blue `#2234E0` is for the thread, progress,
-  hover and focus.
+- Paper `#ECEAE2` and ink `#121413`. Blue `#2234E0` is for the road's edges,
+  progress, hover and focus. Orange `#F47920` is for the centre line, milestone
+  caps and the Nirmo screen.
 - Bebas Neue and Sofia Sans Extra Condensed for display, Geist for text, Geist
-  Mono for small labels, DM Serif Display on the Nirmo screen only.
-- Whole screens change mood: night for the numbers and for "What I do", orange for
-  Nirmo.
+  Mono for small labels, DM Serif Display for Nirmo and story headings.
+- Whole screens change mood: night for the numbers and for "What I do", a full
+  picture for Ladakh, orange for Nirmo.
 
 ## Develop
 
@@ -46,6 +79,7 @@ npm run check          # Astro and TypeScript diagnostics
 npm run build          # writes the site to ./dist
 npm run preview        # serves the production build
 npm test               # Playwright tests on desktop and mobile
+npm run photos         # imports your photos (see above)
 npm run og             # renders public/og.jpg (the social preview card)
 ```
 
@@ -56,14 +90,17 @@ Playwright cannot find a browser, run `npx playwright install chromium` once.
 
 | Path | What it holds |
 |---|---|
-| `src/data/story.ts` | The story: about, numbers, milestones, skills, featured projects. |
+| `src/data/story.ts` | The story: about, numbers, milestones, the bike, skills, featured projects. |
+| `src/content/trips/` | One Markdown story per trip. |
 | `src/data/portfolio.ts` | All projects and the résumé link. |
 | `src/components/scenes/` | The scenes, with their styles. |
+| `src/pages/rides/` | The story page layout. |
 | `src/scripts/journey.js` | The camera flight and each scene's effect. |
-| `src/scripts/thread.js` | The blue thread: its shape in each scene and how it is drawn. |
+| `src/scripts/road.js` | The road and rider: how it bends in each scene and how it is drawn. |
 | `src/scripts/controls.js` | Copy email and the hot reload button. |
 | `src/styles/global.css` | Design tokens, base type and shared controls. |
 | `public/Pratik-Pawar-Resume.pdf` | The résumé. Replace the file to update it. |
+| `scripts/photos.mjs` | Prepares photos for the web. |
 | `scripts/og.mjs` | Renders the 1200 × 630 social preview image. |
 | `Caddyfile` | Production server: caching, security headers, `www` redirect, 404 page. |
 
@@ -75,7 +112,7 @@ A scene is any element with `data-stage`. The camera reads these attributes:
 |---|---|
 | `data-gap` | Scroll distance from the previous scene, in screen heights. |
 | `data-hold` | How long the scene stays before it leaves. |
-| `data-line` | Shape of the thread here: a key of `shapes` in `thread.js`. |
+| `data-line` | Bend of the road here: a key of `shapes` in `road.js`. |
 | `data-rail` | Chapter name on the progress rail. |
 | `data-theme="night"` | The page fades to night for this scene. |
 | `data-fx` | `wave`, `fill`, `flare` or `drop`. |

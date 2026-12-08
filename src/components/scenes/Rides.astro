@@ -1,0 +1,141 @@
+---
+import { getCollection } from 'astro:content';
+import Shot from '../Shot.astro';
+import Stone from '../Stone.astro';
+import { bike } from '../../data/story';
+import { photosFor } from '../../data/photos';
+
+const trips = await getCollection('trips');
+const trip = (id: string) => trips.find((t) => t.id === id)!;
+const weekends = trip('weekends').data;
+const goa = trip('goa').data;
+const ladakh = trip('ladakh').data;
+// One print while there are no photos; up to three once there are.
+const prints = Math.max(1, Math.min(3, photosFor('weekends').length));
+---
+
+<section id="rides" class="stage" data-stage data-hold="0.7" data-gap="1.15" data-line="bike" data-rail="The bike" aria-labelledby="rides-h">
+  <div class="split" data-fit>
+    <figure class="frame tilt-left">
+      <Shot set="bike" art="bike" alt="Pratik’s motorcycle" />
+    </figure>
+    <div class="copy">
+      <p class="label">{bike.label}</p>
+      <h2 id="rides-h" class="poster">{bike.title.map((line) => <span>{line}</span>)}</h2>
+      <p>{bike.text}</p>
+    </div>
+  </div>
+</section>
+
+<section id="weekends" class="stage" data-stage data-hold="0.7" data-gap="1.1" data-line="ghat" data-rail="Weekends" aria-labelledby="weekends-h">
+  <div class="weekends" data-fit>
+    <div class="stack">
+      {Array.from({ length: prints }, (_, i) => (
+        <figure class="print"><Shot set="weekends" art="ghat" index={i} alt={`A weekend ride near Nashik, photo ${i + 1}`} sizes="(max-width: 800px) 60vw, 28vw" /></figure>
+      ))}
+    </div>
+    <div class="copy">
+      <p class="label">{weekends.when}</p>
+      <h2 id="weekends-h" class="poster">{weekends.title}</h2>
+      <ul class="log">
+        {weekends.route.map((stop) => <li><Stone name={stop.name} note={stop.note} /></li>)}
+      </ul>
+      <a class="pill" href="/rides/weekends/">Read about the weekends</a>
+    </div>
+  </div>
+</section>
+
+<section id="goa" class="stage" data-stage data-hold="0.6" data-gap="1.1" data-line="coast" data-rail="Goa" aria-labelledby="goa-h">
+  <div class="split flip" data-fit>
+    <figure class="frame tilt-right">
+      <Shot set="goa" art="coast" alt="Goa" />
+    </figure>
+    <div class="copy">
+      <p class="label">{goa.when ?? 'Another ride'}</p>
+      <h2 id="goa-h" class="poster big">{goa.title}</h2>
+      <p>{goa.summary}</p>
+      <a class="pill" href="/rides/goa/">Read about Goa</a>
+    </div>
+  </div>
+</section>
+
+<section id="ladakh" class="stage cover" data-stage data-fx="flare" data-hold="0.9" data-gap="1.2" data-line="climb" data-rail="Ladakh" aria-labelledby="ladakh-h">
+  <div class="panel" data-panel data-theme="night">
+    <div class="backdrop">
+      <Shot set="ladakh" art="mountains" alt="" sizes="100vw" />
+    </div>
+    <div class="over" data-fit>
+      <p class="label">{ladakh.when}</p>
+      <h2 id="ladakh-h" class="poster">{ladakh.title}</h2>
+      <p>{ladakh.summary}</p>
+    </div>
+  </div>
+</section>
+
+<section id="ladakh-route" class="stage" data-stage data-hold="0.7" data-gap="1.15" data-line="climb" aria-labelledby="route-h">
+  <div class="route" data-fit>
+    <h2 id="route-h" class="poster">The way up and down</h2>
+    <ol>
+      {ladakh.route.map((stop) => <li><Stone name={stop.name} /></li>)}
+    </ol>
+    <a class="pill" href="/rides/ladakh/">Read the Ladakh story</a>
+    {ladakh.draft && <p class="label">Draft route · story and photos to come</p>}
+  </div>
+</section>
+
+<style>
+  figure { overflow: hidden; border: 8px solid #fbfaf6; background: #fbfaf6; box-shadow: 0 24px 50px -22px rgb(18 20 19 / 0.5); }
+  .split { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: center; width: min(1180px, 84vw); }
+  .split.flip figure { order: 2; }
+  .split.flip .copy { order: 1; justify-self: end; justify-items: end; text-align: right; }
+  .frame { aspect-ratio: 4 / 3; }
+  .tilt-left { rotate: -2deg; }
+  .tilt-right { rotate: 2deg; }
+  .copy { display: grid; gap: 18px; justify-items: start; max-width: 36ch; }
+  h2 { font-size: clamp(48px, 6vw, 92px); }
+  .copy h2 span { display: block; }
+  h2.big { font-size: clamp(80px, 13vw, 200px); }
+
+  .weekends { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 96px); align-items: center; width: min(1180px, 84vw); }
+  .stack { display: grid; }
+  .print { grid-area: 1 / 1; width: 74%; aspect-ratio: 4 / 5; }
+  .print:nth-child(1) { rotate: -5deg; justify-self: center; }
+  .print:first-child:not(:only-child) { rotate: -9deg; justify-self: start; }
+  .print:nth-child(2) { rotate: 7deg; justify-self: end; translate: 0 6%; }
+  .print:nth-child(3) { rotate: -1deg; justify-self: center; translate: 0 12%; }
+  .weekends .copy { max-width: 440px; }
+  .log { --stone: 92px; display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+
+  .panel { position: relative; width: 100%; height: 100%; min-height: 70vh; display: grid; align-items: end; background: #0b0c0b; color: #fbfaf6; }
+  .backdrop { position: absolute; inset: 0; }
+  .backdrop::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 35%, rgb(11 12 11 / 0.82)); }
+  .over { position: relative; display: grid; gap: 10px; justify-items: start; padding: var(--header-h) var(--pad-r) clamp(32px, 7vh, 72px) var(--pad-l); }
+  .over h2 { font-size: min(27vw, 42vh); line-height: 0.84; }
+  .over .label { color: #fbfaf6; }
+  .stage.cover { place-items: stretch; align-content: stretch; padding: 0; }
+  :global(html.is3d) .over { opacity: var(--reveal, 0); transform-origin: left bottom; }
+
+  .route { display: grid; justify-items: center; gap: 22px; width: min(820px, 86vw); text-align: center; }
+  .route ol { --stone: 96px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; align-items: flex-end; }
+  .route li:nth-child(even) { translate: 0 14px; }
+
+  @media (max-width: 800px) {
+    .split, .weekends { grid-template-columns: minmax(0, 1fr); gap: 22px; width: min(420px, 84vw); font-size: 15px; }
+    .split.flip figure { order: 0; }
+    .split.flip .copy { order: 1; justify-self: start; justify-items: start; text-align: left; }
+    .copy { gap: 12px; }
+    h2 { font-size: min(13vw, 60px); }
+    .frame { width: 100%; max-height: 30vh; }
+    .stack { height: 26vh; }
+    .print { width: auto; height: 22vh; }
+    .log { --stone: 76px; gap: 6px; }
+    .route { gap: 18px; }
+    .route ol { --stone: 76px; gap: 6px; }
+  }
+  /* Short screens keep the words and drop the pictures. */
+  @media (max-height: 500px) {
+    :global(html.is3d) .frame, :global(html.is3d) .stack { display: none; }
+    :global(html.is3d) .split, :global(html.is3d) .weekends { grid-template-columns: minmax(0, 1fr); width: min(560px, 84vw); gap: 0; }
+    :global(html.is3d) .route ol, :global(html.is3d) .log { --stone: 66px; }
+  }
+</style>

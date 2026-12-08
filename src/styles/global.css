@@ -160,7 +160,7 @@ b, strong { font-weight: 500; }
   background: var(--paper);
   color: var(--ink);
 }
-.thread { display: none; }
+.road { display: none; }
 
 /* Camera flight: every scene sits on the screen and journey.js moves it. */
 .is3d .stage {
@@ -182,12 +182,12 @@ b, strong { font-weight: 500; }
 .is3d .stage.live a,
 .is3d .stage.live button,
 .is3d .stage.live li[tabindex] { pointer-events: auto; }
-.is3d .thread { display: block; position: fixed; inset: 0; z-index: 1; width: 100vw; height: 100vh; pointer-events: none; }
+.is3d .road { display: block; position: fixed; inset: 0; z-index: 1; width: 100vw; height: 100vh; pointer-events: none; }
 .is3d body { overflow-x: clip; }
 /* Scenes take focus after a menu jump; a ring around the whole screen says nothing. */
 .stage:focus-visible { outline: none; }
-/* The thread runs behind the words; a halo keeps it from striking through small text. */
-.is3d .stage:not(.product) p { text-shadow: 0 0 3px var(--paper), 0 0 6px var(--paper), 0 0 10px var(--paper); }
+/* The road runs behind the words; a halo keeps it from striking through small text. */
+.is3d .stage:not(.product, .cover) p { text-shadow: 0 0 3px var(--paper), 0 0 6px var(--paper), 0 0 10px var(--paper); }
 html.is3d { scroll-behavior: auto; }
 
 /* 404 */

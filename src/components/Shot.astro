@@ -1,0 +1,26 @@
+---
+// A photo from a set, or a drawing while the set is empty. Fills its parent.
+import { Image } from 'astro:assets';
+import Scenery from './Scenery.astro';
+import { photosFor } from '../data/photos';
+
+interface Props {
+  set: string;
+  art: 'mountains' | 'ghat' | 'coast' | 'bike';
+  alt: string;
+  index?: number;
+  sizes?: string;
+}
+const { set, art, alt, index = 0, sizes = '(max-width: 800px) 90vw, 50vw' } = Astro.props;
+const photo = photosFor(set)[index];
+---
+
+{photo ? (
+  <Image src={photo} alt={alt} widths={[480, 960, 1600, 2400]} sizes={sizes} loading="lazy" />
+) : (
+  <Scenery kind={art} />
+)}
+
+<style>
+  img { display: block; width: 100%; height: 100%; object-fit: cover; }
+</style>

@@ -4,6 +4,7 @@ import Nav from '../components/Nav.astro';
 import Rail from '../components/Rail.astro';
 import Intro from '../components/scenes/Intro.astro';
 import Journey from '../components/scenes/Journey.astro';
+import Rides from '../components/scenes/Rides.astro';
 import Craft from '../components/scenes/Craft.astro';
 import Work from '../components/scenes/Work.astro';
 import Finale from '../components/scenes/Finale.astro';
@@ -12,10 +13,11 @@ import Finale from '../components/scenes/Finale.astro';
 <Base>
   <Nav />
   <Rail />
-  <canvas class="thread" aria-hidden="true" data-thread></canvas>
+  <canvas class="road" aria-hidden="true" data-road></canvas>
   <main id="main">
     <Intro />
     <Journey />
+    <Rides />
     <Craft />
     <Work />
     <Finale />

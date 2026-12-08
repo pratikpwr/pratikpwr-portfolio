@@ -1,0 +1,72 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/Nav.astro';
+import Shot from '../../components/Shot.astro';
+import Stone from '../../components/Stone.astro';
+import { photosFor } from '../../data/photos';
+
+export async function getStaticPaths() {
+  const trips = (await getCollection('trips')).sort((a, b) => a.data.order - b.data.order);
+  return trips.map((trip) => ({
+    params: { slug: trip.id },
+    props: { trip, others: trips.filter((other) => other.id !== trip.id) },
+  }));
+}
+
+const { trip, others } = Astro.props;
+const { title, summary, when, route, art, draft } = trip.data;
+const { Content } = await render(trip);
+// The first photo is the cover; the rest follow the story.
+const [, ...gallery] = photosFor(trip.id);
+---
+
+<Base title={`${title} — Pratik Pawar`} description={summary} noindex={draft}>
+  <Nav />
+  <main id="main" class="story">
+    <div class="cover">
+      <Shot set={trip.id} art={art} alt={title} sizes="100vw" />
+    </div>
+    <article class="wrap">
+      {when && <p class="label">{when}</p>}
+      <h1 class="poster">{title}</h1>
+      <p class="summary">{summary}</p>
+      {draft && <p class="draft">This story is still being written. The headings below are waiting for it.</p>}
+      {route.length > 0 && (
+        <ol class="route" aria-label="Route">
+          {route.map((stop) => <li><Stone name={stop.name} note={stop.note} /></li>)}
+        </ol>
+      )}
+      <div class="body"><Content /></div>
+      {gallery.length > 0 && (
+        <div class="gallery">
+          {gallery.map((photo, i) => (
+            <Image src={photo} alt={`${title}, photo ${i + 2}`} widths={[480, 960, 1600]} sizes="(max-width: 800px) 92vw, 45vw" loading="lazy" />
+          ))}
+        </div>
+      )}
+      <nav class="more" aria-label="More rides">
+        <a class="pill" href="/#rides">Back to the road</a>
+        {others.map((other) => <a class="label" href={`/rides/${other.id}/`}>{other.data.title}</a>)}
+      </nav>
+    </article>
+  </main>
+</Base>
+
+<style>
+  .story { padding-bottom: 80px; }
+  .cover { height: min(62vh, 620px); }
+  article { padding-top: 40px; }
+  h1 { font-size: clamp(72px, 13vw, 200px); }
+  .summary { max-width: 34ch; margin-top: 16px; font-size: 20px; }
+  .draft { max-width: 60ch; margin-top: 20px; padding: 12px 16px; border: 1px dashed var(--ink); color: var(--soft); }
+  .route { --stone: 96px; display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-top: 36px; }
+  .body { max-width: 66ch; margin-top: 48px; }
+  .body :global(h2) { margin-top: 40px; font: 400 clamp(30px, 4vw, 44px)/1.05 var(--serif); }
+  .body :global(p) { margin-top: 14px; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 16px; margin-top: 48px; }
+  .gallery :global(img) { width: 100%; height: auto; }
+  .more { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: 72px; }
+  .more .label { padding: 10px 0; color: var(--ink); }
+</style>

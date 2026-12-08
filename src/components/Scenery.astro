@@ -1,0 +1,61 @@
+---
+// Drawn stand-ins for photos that have not arrived yet.
+interface Props {
+  kind: 'mountains' | 'ghat' | 'coast' | 'bike';
+}
+const { kind } = Astro.props;
+---
+
+<svg class="scenery" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  {kind === 'mountains' && (
+    <g>
+      <rect width="400" height="260" fill="#14183f" />
+      <circle cx="318" cy="52" r="20" fill="#eceae2" />
+      <path d="M0 170 72 70l44 52 56-86 70 100 40-48 52 66 66-54v160H0z" fill="#2234e0" />
+      <path d="M72 70 55 94l17-8 11 12 9-5zM172 36l-21 32 18-9 13 15 14-10zM282 88l-13 16 14-5 9 10 8-5z" fill="#eceae2" />
+      <path d="M0 214 90 154l70 50 84-62 70 58 86-40v100H0z" fill="#121413" />
+      <path d="M160 260c10-30 90-26 78-48-8-14-44-12-30-24" fill="none" stroke="#f47920" stroke-width="4" stroke-linecap="round" />
+    </g>
+  )}
+  {kind === 'ghat' && (
+    <g>
+      <rect width="400" height="260" fill="#dfe6da" />
+      <circle cx="72" cy="58" r="24" fill="#f47920" />
+      <path d="M0 128h52l12-30h70l14 38h46l16-52h92l14 44h84v132H0z" fill="#9fb59a" />
+      <path d="M0 176h96l18-34h58l22 40h74l16-26h60l12 22h44v82H0z" fill="#3f7d5a" />
+      <path d="M0 222c70-22 130-2 200-20s130-30 200-8v66H0z" fill="#1f5c43" />
+      <path d="M120 260c-6-24 120-18 108-40-8-14-80-8-70-22 6-10 44-12 62-18" fill="none" stroke="#eceae2" stroke-width="6" stroke-linecap="round" />
+    </g>
+  )}
+  {kind === 'coast' && (
+    <g>
+      <rect width="400" height="260" fill="#f8d9a8" />
+      <circle cx="206" cy="132" r="46" fill="#f47920" />
+      <path d="M0 132h400v128H0z" fill="#2234e0" />
+      <path d="M170 150h72M184 166h44M194 182h24" stroke="#f47920" stroke-width="4" stroke-linecap="round" />
+      <path d="M0 196c110-20 200 30 400 12v52H0z" fill="#eceae2" />
+      <path d="M60 232c6-60 4-104-10-140" fill="none" stroke="#121413" stroke-width="7" stroke-linecap="round" />
+      <path d="M50 92c-8-24-32-28-46-18 18 0 32 8 46 18zM50 92c8-26 36-30 52-14-20-2-36 4-52 14zM50 92c-20-8-40 4-44 24 12-14 28-20 44-24zM50 92c20-6 38 8 40 28-10-16-24-24-40-28z" fill="#1f5c43" />
+    </g>
+  )}
+  {kind === 'bike' && (
+    <g>
+      <rect width="400" height="260" fill="#f47920" />
+      <path d="M0 214h400v46H0z" fill="#121413" />
+      <path d="M20 238h50M120 238h50M220 238h50M320 238h50" stroke="#eceae2" stroke-width="4" />
+      <g fill="none" stroke="#121413" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="104" cy="170" r="40" stroke-width="13" />
+        <circle cx="300" cy="170" r="40" stroke-width="13" />
+        <path d="M104 170l52-8h70l-18-52M300 170l-34-86-26-4M262 84l22-6" stroke-width="9" />
+        <path d="M150 190h72" stroke-width="7" />
+      </g>
+      <path d="M150 110h58c20-16 46-18 60-2l-12 30h-48l-14 22h-30l-8-30-42-6z" fill="#2234e0" />
+      <path d="M96 112h66c6 0 8 14-4 14h-40c-14 0-24-6-22-14z" fill="#121413" />
+      <circle cx="278" cy="104" r="11" fill="#eceae2" />
+    </g>
+  )}
+</svg>
+
+<style>
+  .scenery { display: block; width: 100%; height: 100%; }
+</style>

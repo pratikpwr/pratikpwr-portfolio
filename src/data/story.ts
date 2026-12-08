@@ -1,9 +1,16 @@
 // The story, scene by scene. Facts come from the résumé.
-// STAND-INS to replace with your own words: `about`, `beyond`, and each milestone's `line`.
+// STAND-INS to replace with your own words: `about`, `bike`, `beyond`, and each milestone's `line`.
+// Trips are in src/content/trips/.
 
 export const about = {
   title: ['Senior Flutter', 'developer'],
-  text: 'I’m Pratik Pawar, a Flutter developer in Nashik, India. Since 2021 I have built apps for HealthTech, restaurant tech and agri-tech. I care about the whole life of an app: the architecture underneath it, the tests around it and the person tapping on it. AI agents are part of how I work, with tests and a human who reads every diff.',
+  text: 'I’m Pratik Pawar, a Flutter developer in Nashik, India. Since 2021 I have built apps for HealthTech, restaurant tech and agri-tech. I care about the whole life of an app: the architecture underneath it, the tests around it and the person tapping on it. When the laptop is shut, I ride.',
+};
+
+export const bike = {
+  label: 'Off the clock',
+  title: ['Two wheels', 'and a camera'],
+  text: 'Weekends go to the ghats around Nashik, and the long break goes to somewhere further. This is the machine that gets me there. Its name and story to come.',
 };
 
 export const numbers = [
@@ -27,7 +34,7 @@ export const milestones: Milestone[] = [
   { year: '2025', label: 'Incubyte', line: 'Software craft: tests first, pairing, and a GraphQL DevTools extension on pub.dev.', icon: 'tests' },
 ];
 
-export const beyond = ['Flutter Nashik speaker', 'Tech meetup host', 'Open source tinkerer', 'AI tooling nerd'];
+export const beyond = ['Flutter Nashik speaker', 'Tech meetup host', 'Weekend rider', 'Films the road'];
 
 export const craft = [
   { name: 'Flutter apps', detail: 'Android · iOS · web' },

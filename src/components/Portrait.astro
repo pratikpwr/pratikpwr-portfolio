@@ -1,10 +1,15 @@
 ---
-// STAND-IN for a cut-out photo. To use a real one, put a transparent PNG at
-// public/portrait.png and replace the <svg> with:
-// <img src="/portrait.png" alt="Pratik Pawar" />
+// Shows the first photo in src/assets/photos/me/ (a transparent cut-out works
+// best), or a drawn stand-in while there is none.
+import { Image } from 'astro:assets';
+import { photosFor } from '../data/photos';
+
+const [photo] = photosFor('me');
 ---
 
 <figure class="portrait">
+  {photo ? <Image src={photo} alt="Pratik Pawar" widths={[320, 640, 1120]} sizes="(max-width: 800px) 40vw, 24vw" /> : (
+  <Fragment>
   <svg viewBox="0 0 220 520" role="img" aria-label="Placeholder figure; a photo of Pratik goes here">
     <defs>
       <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse">
@@ -22,12 +27,14 @@
     <path d="M102 204l-14 12 14 12M118 204l14 12-14 12" fill="none" stroke="#eceae2" stroke-width="4" stroke-linecap="round" />
   </svg>
   <figcaption class="label">Photo to come</figcaption>
+  </Fragment>
+  )}
 </figure>
 
 <style>
   .portrait { display: grid; justify-items: center; gap: 8px; }
   svg, .portrait :global(img) { height: min(70vh, 560px); width: auto; }
   @media (max-width: 800px) {
-    svg, .portrait :global(img) { height: 32vh; }
+    svg, .portrait :global(img) { height: 22vh; }
   }
 </style>
