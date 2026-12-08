@@ -1,5 +1,5 @@
 ---
-// Progress rail. It reads the sections that carry data-rail and follows the scroll.
+// Progress rail with a tick per chapter. journey.js moves it and adds the ticks.
 // Decorative: the menu is the real navigation.
 ---
 
@@ -21,6 +21,8 @@
     background: var(--line);
     pointer-events: none;
   }
+  .rail :global(.tick) { position: absolute; right: 0; width: 7px; height: 1px; background: var(--line); transition: width 0.4s, background 0.4s; }
+  .rail :global(.tick.on) { width: 11px; background: var(--accent); }
   .fill { position: absolute; left: -0.5px; right: -0.5px; top: 0; height: calc(var(--p) * 100%); background: var(--accent); }
   .dot {
     position: absolute;
@@ -44,5 +46,5 @@
   }
   .tag b { color: var(--ink); }
   @media (max-width: 899px) { .rail { display: none; } }
-  :global(html:not(.js)) .rail { display: none; }
+  :global(html:not(.is3d)) .rail { display: none; }
 </style>

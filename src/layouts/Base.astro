@@ -183,7 +183,22 @@ const jsonLd = {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        root.classList.add('js');
+        if (location.pathname !== '/' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        root.classList.add('is3d');
+        // If the flight script never starts, fall back to the plain page, with its
+        // plain links instead of a menu that may not open. Don't wait for `load`:
+        // a slow third party would hold it back.
+        const fallBack = () => {
+          if (!root.dataset.flying) root.classList.remove('is3d', 'js');
+        };
+        addEventListener('DOMContentLoaded', () => setTimeout(fallBack, 4000));
+        setTimeout(fallBack, 10000);
+      })();
+    </script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="keywords" content={keywords} />
@@ -227,7 +242,7 @@ const jsonLd = {
     <!-- Umami analytics. It counts visits on the production domain only. -->
     <script
       is:inline
-      defer
+      async
       src="https://umami-production-b32b.up.railway.app/script.js"
       data-website-id="4mxyzx9aqr64k7wm"
       data-domains="pratikpwr.me"
@@ -236,9 +251,6 @@ const jsonLd = {
   <body>
     <a class="skip-link" href="#main">Skip to main content</a>
     <slot />
-    <script>
-      import '../scripts/site.js';
-    </script>
   </body>
 </html>
 

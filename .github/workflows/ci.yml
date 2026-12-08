@@ -20,9 +20,6 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      # The CI build is never deployed, so a placeholder key is enough for the tests.
-      PUBLIC_WEB3FORMS_ACCESS_KEY: ${{ secrets.PUBLIC_WEB3FORMS_ACCESS_KEY || 'ci-placeholder-key' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

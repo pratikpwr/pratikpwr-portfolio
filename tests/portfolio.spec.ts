@@ -1,6 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const sections = ['about', 'nirmo', 'work', 'skills', 'experience', 'contact'];
+const sections = ['about', 'journey', 'craft', 'work', 'nirmo', 'contact'];
+const PAPER = 'rgb(236, 234, 226)';
+const NIGHT = 'rgb(11, 12, 11)';
+
+/** Opens a page and waits until the camera flight has started. */
+async function open(page: Page, path = '/') {
+  await page.goto(path);
+  await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
+}
 
 async function openMenu(page: Page) {
   await page.getByRole('button', { name: 'Menu' }).click();
@@ -11,15 +19,251 @@ async function openMenu(page: Page) {
   return menu;
 }
 
-test.describe('portfolio smoke', () => {
-  test('home renders key landmarks and metadata', async ({ page }) => {
-    await page.goto('/');
+const paperColour = (page: Page) =>
+  page.evaluate(() => document.documentElement.style.getPropertyValue('--paper'));
 
+/** Position and size of what the thread canvas holds right now. */
+const threadInk = (page: Page) =>
+  page.locator('canvas[data-thread]').evaluate((canvas: HTMLCanvasElement) => {
+    const { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height);
+    let pixels = 0;
+    let position = 0;
+    for (let i = 3; i < data.length; i += 4) {
+      if (!data[i]) continue;
+      pixels += 1;
+      position += i;
+    }
+    return { pixels, position };
+  });
+
+async function expectNoOverflow(page: Page) {
+  const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+}
+
+async function expectHeroTextBelowName(page: Page) {
+  const name = (await page.locator('#top h1').boundingBox())!;
+  const foot = (await page.locator('#top .foot').boundingBox())!;
+  expect(foot.y).toBeGreaterThanOrEqual(name.y + name.height);
+}
+
+/** Words and controls of a scene that are not fully on the screen. */
+function outsideScreen(stage: Element) {
+  const found: string[] = [];
+  for (const el of stage.querySelectorAll('h1, h2, h3, p, a, button, li')) {
+    if (el.closest('.visually-hidden, [aria-hidden="true"]')) continue;
+    const box = el.getBoundingClientRect();
+    if (!box.width || !box.height) continue;
+    if (box.left >= -1 && box.top >= -1 && box.right <= innerWidth + 1 && box.bottom <= innerHeight + 1) continue;
+    const name = (el.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40);
+    found.push(`${stage.id || stage.getAttribute('aria-label')}: ${name} [${Math.round(box.left)},${Math.round(box.top)},${Math.round(box.right)},${Math.round(box.bottom)}]`);
+  }
+  return found;
+}
+
+test.describe('camera flight', () => {
+  test('opens at the top, on the name', async ({ page }) => {
+    await open(page);
+    await expect(page.locator('#top')).toHaveClass(/\blive\b/);
+    await expect(page.locator('.stage.live')).toHaveCount(1);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+  });
+
+  test('scrolling flies past the name to the next scene', async ({ page }) => {
+    await open(page);
+    await page.evaluate(() => window.scrollTo({ top: innerHeight * 1.6, behavior: 'instant' }));
+    await expect(page.locator('#about')).toHaveClass(/\blive\b/);
+    await expect(page.locator('#top')).toHaveCSS('opacity', '0');
+  });
+
+  test('the thread is drawn and moves with the scroll', async ({ page }) => {
+    await open(page);
+    await expect.poll(async () => (await threadInk(page)).pixels).toBeGreaterThan(500);
+    // Let the opening draw-in finish before comparing.
+    await page.waitForTimeout(2800);
+    const before = await threadInk(page);
+    await page.evaluate(() => window.scrollTo({ top: innerHeight * 0.8, behavior: 'instant' }));
+    await expect.poll(async () => (await threadInk(page)).position).not.toBe(before.position);
+  });
+
+  test('menu reaches every section', async ({ page }) => {
+    await open(page);
+    for (const id of sections) {
+      const menu = await openMenu(page);
+      await menu.locator(`.nav-links a[href="#${id}"]`).click();
+      await expect(menu).toBeHidden();
+      await expect(page).toHaveURL(new RegExp(`#${id}$`));
+      await expect(page.locator(`#${id}`)).toHaveClass(/\blive\b/);
+    }
+    await expect(page.getByRole('button', { name: 'Menu' })).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('menu closes with Escape and gives focus back', async ({ page }) => {
+    await open(page);
+    const menu = await openMenu(page);
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Menu' })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Menu' })).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('a shared section link opens on that scene, and its link can be clicked', async ({ page }) => {
+    await open(page, '/#nirmo');
+    await expect(page.locator('#nirmo')).toHaveClass(/\blive\b/);
+    await page.getByRole('link', { name: 'Try Nirmo' }).click({ trial: true });
+  });
+
+  test('keyboard focus brings its scene on screen', async ({ page }) => {
+    await open(page);
+    await page.getByRole('link', { name: 'Try Nirmo' }).focus();
+    await expect(page.locator('#nirmo')).toHaveClass(/\blive\b/);
+  });
+
+  test('the numbers screen turns to night and counts up', async ({ page, isMobile }) => {
+    await open(page);
+    const figure = page.locator('#numbers [data-count="11"]');
+    await page.evaluate(() => window.scrollTo({ top: innerHeight * 2.4, behavior: 'instant' }));
+    await expect.poll(async () => Number(await figure.textContent())).toBeLessThan(11);
+    await open(page, '/#numbers');
+    await expect.poll(() => paperColour(page)).toBe(NIGHT);
+    await expect(page.locator('#numbers [data-count="11"]')).toHaveText('11');
+    if (!isMobile) await expect(page.locator('[data-rail-name]')).toHaveText('By the numbers');
+  });
+
+  test('the about screen is on paper', async ({ page }) => {
+    await open(page, '/#about');
+    await expect.poll(() => paperColour(page)).toBe(PAPER);
+  });
+
+  test('hot reload button reacts', async ({ page }) => {
+    await open(page);
+    const button = page.getByRole('button', { name: 'Hot reload' });
+    await button.focus();
+    await button.click();
+    await expect(page.locator('[data-reload-note]')).toHaveText('Reloaded 1 time. State kept.');
+  });
+
+  test('copy email puts the address on the clipboard', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await open(page, '/#contact');
+    await page.getByRole('button', { name: 'Copy email' }).click();
+    await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('pratiksatishpawar@gmail.com');
+  });
+
+  for (const [width, height] of [[1280, 720], [375, 667], [320, 568], [667, 375], [844, 390]]) {
+    test(`every scene fits the screen at ${width}x${height}`, async ({ page }) => {
+      test.slow();
+      await page.setViewportSize({ width, height });
+      await open(page);
+      const stages = page.locator('[data-stage]');
+      const clipped: string[] = [];
+      for (let i = 0; i < (await stages.count()); i++) {
+        const stage = stages.nth(i);
+        const top = Number(await stage.getAttribute('data-at'));
+        await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), i === 0 ? 0 : top);
+        await expect(stage).toHaveClass(/\blive\b/);
+        await expect(page.locator('html')).not.toHaveClass(/\bmoving\b/);
+        clipped.push(...(await stage.evaluate(outsideScreen)));
+      }
+      expect(clipped).toEqual([]);
+    });
+  }
+
+  test('keyboard focus follows a menu jump', async ({ page }) => {
+    await open(page);
+    await page.getByRole('button', { name: 'Menu' }).focus();
+    await page.keyboard.press('Enter');
+    await page.getByRole('dialog', { name: 'Menu' }).locator('.nav-links a[href="#work"]').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#work')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('a.card').first()).toBeFocused();
+    await expect(page.locator('#top')).not.toHaveClass(/\blive\b/);
+  });
+
+  test('returning to the window does not jump back to the focused scene', async ({ page }) => {
+    await open(page);
+    const button = page.getByRole('button', { name: 'Hot reload' });
+    await button.focus();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await expect(page.locator('#top')).toHaveClass(/\blive\b/);
+    await button.evaluate((el) => {
+      window.dispatchEvent(new Event('blur'));
+      el.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    });
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+  });
+
+  test('reloading keeps the visitor’s place', async ({ page }) => {
+    await open(page, '/#about');
+    await page.evaluate(() => window.scrollTo({ top: innerHeight * 8, behavior: 'instant' }));
+    const before = await page.evaluate(() => scrollY);
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(before);
+  });
+
+  test('a contact link lands on the finished headline', async ({ page }) => {
+    await open(page, '/#contact');
+    await expect(page.locator('html')).not.toHaveClass(/\bmoving\b/);
+    await expect(page.locator('[data-chute]')).toHaveCSS('opacity', '0');
+  });
+
+  test('a modified click on a section link is left to the browser', async ({ page }) => {
+    await open(page);
+    await page.getByRole('link', { name: 'Scroll to explore' }).click({ modifiers: ['ControlOrMeta'] });
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    await expect(page).not.toHaveURL(/#about$/);
+  });
+
+  test('a resized desktop window redraws the thread at the new size', async ({ page, isMobile }) => {
+    test.skip(!!isMobile, 'phones ignore small height changes on purpose');
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await open(page);
+    await page.setViewportSize({ width: 1280, height: 640 });
+    await expect
+      .poll(() => page.locator('canvas[data-thread]').evaluate((c: HTMLCanvasElement) => c.height / devicePixelRatio))
+      .toBe(640);
+  });
+
+  test('a slow analytics server does not hold up the page', async ({ page }) => {
+    await page.route('https://umami-production-b32b.up.railway.app/**', () => {});
+    await page.goto('/', { waitUntil: 'commit' });
+    await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
+  });
+
+  for (const [width, height] of [[320, 568], [375, 667], [667, 375]]) {
+    test(`hero text stays clear of the name at ${width}x${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await open(page);
+      await expectHeroTextBelowName(page);
+    });
+  }
+
+  test('falls back to a plain page when the scripts do not load', async ({ page }) => {
+    await page.route('**/_astro/*.js', (route) => route.abort());
+    await page.goto('/');
+    await expect(page.locator('html')).not.toHaveClass(/\bis3d\b/, { timeout: 10_000 });
+    await expect(page.locator('#about')).toHaveCSS('opacity', '1');
+    // The menu may not work, so the plain links take its place.
+    await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden();
+  });
+});
+
+test.describe('content', () => {
+  test('landmarks and metadata', async ({ page }) => {
+    await page.goto('/');
     await expect(page).toHaveTitle(/Pratik Pawar/);
     await expect(page.locator('a.skip-link')).toHaveAttribute('href', '#main');
-    await expect(page.locator('main#main')).toBeVisible();
+    await expect(page.locator('main#main')).toBeAttached();
     await expect(page.getByRole('heading', { level: 1, name: 'Pratik Pawar' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Selected work' })).toBeVisible();
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Flutter/);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /HealthTech/);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /pratikpwr\.me/);
@@ -29,72 +273,37 @@ test.describe('portfolio smoke', () => {
     expect(jsonLd).toContain('GraphQL');
   });
 
-  test('menu links to every section and closes after a choice', async ({ page }) => {
+  test('tells the story in order', async ({ page }) => {
     await page.goto('/');
-    const menu = await openMenu(page);
-    for (const id of sections) {
-      await expect(page.locator(`#${id}`)).toBeAttached();
-      await expect(menu.locator(`.nav-links a[href="#${id}"]`)).toBeVisible();
-    }
-    await menu.locator('.nav-links a[href="#work"]').click();
-    await expect(menu).toBeHidden();
-    await expect(page).toHaveURL(/#work$/);
-    await expect(page.getByRole('button', { name: 'Menu' })).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#about')).toContainText('HealthTech');
+    await expect(page.locator('main')).toContainText(/2018[\s\S]*DreamCare[\s\S]*FarmSetu[\s\S]*eatOS[\s\S]*Incubyte/);
+    const headings = await page.locator('main h2').allTextContents();
+    const order = ['The journey', 'What I do', 'Selected', 'Let’s build'].map((start) =>
+      headings.findIndex((text) => text.replace(/\s+/g, ' ').includes(start)),
+    );
+    expect(order.every((at) => at >= 0), `missing heading in ${headings.join(' | ')}`).toBe(true);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
   });
 
-  test('menu closes with Escape and gives focus back', async ({ page }) => {
+  test('selected work has six projects with safe external links', async ({ page }) => {
     await page.goto('/');
-    const menu = await openMenu(page);
-    await page.keyboard.press('Escape');
-    await expect(menu).toBeHidden();
-    await expect(page.getByRole('button', { name: 'Menu' })).toBeFocused();
-    await expect(page.getByRole('button', { name: 'Menu' })).toHaveAttribute('aria-expanded', 'false');
-  });
-
-  test('anchor links scroll once, without a jump, and land on the section', async ({ page }) => {
-    await page.goto('/');
-    const menu = await openMenu(page);
-    await page.evaluate(() => {
-      (window as unknown as { positions: number[] }).positions = [];
-      addEventListener('scroll', () => (window as unknown as { positions: number[] }).positions.push(scrollY));
-    });
-    await menu.locator('.nav-links a[href="#experience"]').click();
-    await expect
-      .poll(() => page.locator('#experience').evaluate((el) => Math.abs(el.getBoundingClientRect().top)), { timeout: 8_000 })
-      .toBeLessThanOrEqual(2);
-    const positions = await page.evaluate(() => (window as unknown as { positions: number[] }).positions);
-    const movedBack = positions.some((y, i) => i > 0 && y < positions[i - 1] - 1);
-    expect(movedBack, 'scroll moved backwards during an anchor scroll').toBe(false);
-    // The heading must not hide under the fixed header.
-    const headingTop = await page.locator('#experience-h').evaluate((el) => el.getBoundingClientRect().top);
-    const headerHeight = await page.locator('.site-header').evaluate((el) => el.getBoundingClientRect().height);
-    expect(headingTop).toBeGreaterThan(headerHeight);
-  });
-
-  test('header and rail follow the section on screen', async ({ page, isMobile }) => {
-    await page.goto('/');
-    await page.locator('.numbers').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
-    await expect(page.locator('.site-header')).toHaveAttribute('data-theme', 'night');
-    if (!isMobile) await expect(page.locator('[data-rail-name]')).toHaveText('Numbers');
-    await page.locator('#work').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
-    await expect(page.locator('.site-header')).not.toHaveAttribute('data-theme', /./);
-  });
-
-  test('inner pages link back to home sections', async ({ page }) => {
-    await page.goto('/thanks');
-    await expect(page.locator('.brand')).toHaveAttribute('href', '/');
-    for (const id of sections) {
-      await expect(page.locator(`.nav-links a[href="/#${id}"]`)).toBeAttached();
+    const cards = page.locator('a.card');
+    await expect(cards).toHaveCount(6);
+    await expect(page.getByRole('heading', { name: 'eatOS POS' })).toBeAttached();
+    for (const card of await cards.all()) {
+      await expect(card).toHaveAttribute('href', /^https:\/\//);
+      await expect(card).toHaveAttribute('target', '_blank');
+      await expect(card).toHaveAttribute('rel', /noopener/);
     }
   });
 
-  test('page has no horizontal overflow', async ({ page }) => {
+  test('Nirmo has its own screen with a safe external link', async ({ page }) => {
     await page.goto('/');
-    const { scrollWidth, clientWidth } = await page.evaluate(() => ({
-      scrollWidth: document.documentElement.scrollWidth,
-      clientWidth: document.documentElement.clientWidth,
-    }));
-    expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+    await expect(page.locator('#nirmo')).toContainText(/AI-powered Flutter app builder/i);
+    const link = page.getByRole('link', { name: 'Try Nirmo' });
+    await expect(link).toHaveAttribute('href', 'https://nirmo.dev');
+    await expect(link).toHaveAttribute('rel', /noopener/);
+    await expect(link).toHaveAttribute('target', '_blank');
   });
 
   test('social preview image and résumé are served', async ({ page, request }) => {
@@ -109,121 +318,38 @@ test.describe('portfolio smoke', () => {
     expect(response.headers()['content-type']).toContain('pdf');
   });
 
-  test('Nirmo has its own screen with a safe external link', async ({ page }) => {
-    await page.goto('/');
-    const nirmo = page.locator('#nirmo');
-    await expect(nirmo.getByText(/AI-powered Flutter app builder/i)).toBeVisible();
-    const link = nirmo.getByRole('link', { name: 'Visit nirmo.dev' });
-    await expect(link).toHaveAttribute('href', 'https://nirmo.dev');
-    await expect(link).toHaveAttribute('rel', /noopener/);
-    await expect(link).toHaveAttribute('target', '_blank');
-  });
-
-  test('selected work shows project cards and rows with descriptions', async ({ page }) => {
-    await page.goto('/');
-    const work = page.locator('#work');
-    await expect(work.locator('a.card')).toHaveCount(6);
-    await expect(work.locator('a.row')).toHaveCount(6);
-    await expect(work.getByRole('heading', { name: 'eatOS POS' })).toBeVisible();
-    await expect(work.getByText('graphql_network_devtools')).toBeVisible();
-    for (const desc of await work.locator('.desc').all()) await expect(desc).not.toBeEmpty();
-    for (const link of await work.locator('a').all()) await expect(link).toHaveAttribute('rel', /noopener/);
-  });
-
-  test('toolbox lists the résumé skills', async ({ page }) => {
-    await page.goto('/');
-    const skills = page.locator('#skills');
-    for (const name of ['Clean Architecture', 'Riverpod', 'GraphQL', 'ObjectBox', 'Claude Code']) {
-      await expect(skills.getByText(name, { exact: true })).toBeAttached();
-    }
-  });
-
-  test('experience summaries are enriched', async ({ page }) => {
-    await page.goto('/');
-    const xp = page.locator('#experience');
-    await expect(xp.locator('p.sum').filter({ hasText: /Consulting-grade software crafting/ })).toBeVisible();
-    await expect(xp.locator('p.sum').filter({ hasText: /translating complex requirements/ })).toBeVisible();
-    await expect(xp.locator('p.sum').filter({ hasText: /method channels/ })).toBeVisible();
-    await expect(xp.locator('p.sum').filter({ hasText: /flavors, analytics, Sentry/ })).toBeVisible();
-    await expect(xp.getByRole('heading', { name: 'DreamCare Developers' })).toBeVisible();
-    await expect(xp.locator('p.role', { hasText: /^Flutter Developer$/ })).toBeVisible();
-  });
-
-  test('about mentions HealthTech and AI tooling', async ({ page }) => {
-    await page.goto('/');
-    await expect(page.locator('#about')).toContainText(/HealthTech/);
-    await expect(page.locator('#about')).toContainText(/AI agentic tools/);
-  });
-
-  test('contact form exposes labels and redirects to thanks', async ({ page }) => {
-    await page.goto('/');
-    const form = page.getByRole('form', { name: 'Contact form' });
-    await expect(form).toBeVisible();
-    await expect(page.getByLabel('Name')).toBeVisible();
-    await expect(page.getByLabel('Email')).toBeVisible();
-    await expect(page.getByLabel('Message')).toBeVisible();
-    await expect(form.locator('input[name="redirect"]')).toHaveAttribute('value', /\/thanks/);
-    const accessKey = form.locator('input[name="access_key"]');
-    await expect(accessKey).toHaveCount(1);
-    await expect(accessKey).toHaveAttribute('value', /.+/);
-    await expect(form.getByRole('button', { name: /Send message/ })).toBeEnabled();
-  });
-
-  test('contact form sends with JavaScript and opens the thanks page', async ({ page }) => {
-    await page.route('https://api.web3forms.com/submit', async (route) => {
-      const body = route.request().postDataJSON();
-      expect(body).toMatchObject({ name: 'Test Person', email: 'test@example.com', message: 'Hello' });
-      expect(body).not.toHaveProperty('botcheck');
-      await route.fulfill({ json: { success: true, message: 'Email sent successfully!' } });
-    });
-    await page.goto('/');
-    await page.getByLabel('Name').fill('Test Person');
-    await page.getByLabel('Email').fill('test@example.com');
-    await page.getByLabel('Message').fill('Hello');
-    await page.getByRole('button', { name: /Send message/ }).click();
-    await expect(page).toHaveURL(/\/thanks\/?$/);
-    await expect(page.getByRole('heading', { name: 'Message sent.' })).toBeVisible();
-  });
-
-  test('contact form shows an error and keeps the message when sending fails', async ({ page }) => {
-    await page.route('https://api.web3forms.com/submit', (route) =>
-      route.fulfill({ status: 400, json: { success: false, message: 'Invalid access key' } }),
-    );
-    await page.goto('/');
-    await page.getByLabel('Name').fill('Test Person');
-    await page.getByLabel('Email').fill('test@example.com');
-    await page.getByLabel('Message').fill('Keep this text');
-    await page.getByRole('button', { name: /Send message/ }).click();
-    await expect(page.getByRole('status').filter({ hasText: 'Invalid access key' })).toBeVisible();
-    await expect(page.getByLabel('Message')).toHaveValue('Keep this text');
-    await expect(page.getByRole('button', { name: /Send message/ })).toBeEnabled();
-  });
-
-  test('thanks and 404 pages render', async ({ page }) => {
-    await page.goto('/thanks');
-    await expect(page.getByRole('heading', { name: 'Message sent.' })).toBeVisible();
-
+  test('404 page links back to the home sections', async ({ page }) => {
     await page.goto('/404');
     await expect(page.getByRole('heading', { name: /didn’t ship/ })).toBeVisible();
+    await expect(page.locator('html')).not.toHaveClass(/\bis3d\b/);
+    await expect(page.locator('.brand')).toHaveAttribute('href', '/');
+    for (const id of sections) {
+      await expect(page.locator(`.nav-links a[href="/#${id}"]`)).toBeAttached();
+    }
   });
+});
 
-  test('reduced motion shows final content at once', async ({ page }) => {
+test.describe('without the flight', () => {
+  test('reduced motion shows a plain page with everything in place', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: /survive production/ })).toBeVisible();
-    // No count-up and no scroll fill.
-    await expect(page.locator('[data-count="30"]')).toHaveText('30');
-    await expect(page.locator('[data-letter]').first()).not.toHaveAttribute('style', /--fill/);
+    await expect(page.locator('html')).not.toHaveClass(/\bis3d\b/);
+    await expect(page.locator('canvas[data-thread]')).toBeHidden();
+    await expect(page.locator('#numbers [data-count="11"]')).toHaveText('11');
+    await expect(page.locator('.site-header')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expectHeroTextBelowName(page);
+    await expectNoOverflow(page);
   });
 
   test('content and section links work without JavaScript', async ({ browser, baseURL }) => {
     const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
     const page = await context.newPage();
     await page.goto('/');
-    await expect(page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'Work' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden();
-    await expect(page.getByRole('heading', { name: 'Selected work' })).toBeVisible();
-    await expect(page.locator('[data-count="30"]')).toHaveText('30');
+    await expect(page.getByRole('button', { name: 'Copy email' })).toBeHidden();
+    await expect(page.locator('#numbers [data-count="11"]')).toHaveText('11');
+    await page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'Work' }).click();
+    await expect(page.locator('#work-h')).toBeInViewport();
     await context.close();
   });
 });

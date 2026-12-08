@@ -20,7 +20,7 @@
   --header-h: 64px;
   --pad-l: clamp(20px, 4vw, 56px);
   --pad-r: var(--pad-l);
-  --space: clamp(96px, 16vh, 180px);
+  --space: clamp(80px, 11vh, 120px);
 }
 
 /* Room for the progress rail on wide screens. */
@@ -60,6 +60,8 @@ body {
 }
 
 a { color: inherit; }
+/* Buttons that need JavaScript stay hidden; a class with its own display must not undo that. */
+[hidden] { display: none !important; }
 img, svg { display: block; max-width: 100%; }
 ul, ol { list-style: none; }
 b, strong { font-weight: 500; }
@@ -67,7 +69,6 @@ b, strong { font-weight: 500; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
 
 .wrap { padding-left: var(--pad-l); padding-right: var(--pad-r); }
-.section { position: relative; padding-block: var(--space); background: var(--paper); color: var(--ink); }
 
 /* Type */
 .poster {
@@ -90,7 +91,6 @@ b, strong { font-weight: 500; }
   text-transform: uppercase;
   color: var(--soft);
 }
-.title { font-size: clamp(60px, 11vw, 168px); }
 
 /* Controls */
 .cta,
@@ -151,7 +151,46 @@ b, strong { font-weight: 500; }
   white-space: nowrap;
 }
 
-/* Thanks and 404 */
+/* Scenes. Plain page first: ordinary sections, one after another. */
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: var(--space) 20px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.thread { display: none; }
+
+/* Camera flight: every scene sits on the screen and journey.js moves it. */
+.is3d .stage {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  min-height: 0;
+  padding: 0;
+  /* Content taller than the screen stays centred while it is scaled down. */
+  align-content: center;
+  overflow: visible;
+  background: none;
+  opacity: 0;
+  pointer-events: none;
+}
+.is3d .stage:first-of-type { opacity: 1; }
+/* In flight, the colours of the whole page fade together, driven by journey.js. */
+.is3d .stage[data-theme] { --paper: inherit; --ink: inherit; --soft: inherit; --line: inherit; --accent: inherit; }
+.is3d .stage.live a,
+.is3d .stage.live button,
+.is3d .stage.live li[tabindex] { pointer-events: auto; }
+.is3d .thread { display: block; position: fixed; inset: 0; z-index: 1; width: 100vw; height: 100vh; pointer-events: none; }
+.is3d body { overflow-x: clip; }
+/* Scenes take focus after a menu jump; a ring around the whole screen says nothing. */
+.stage:focus-visible { outline: none; }
+/* The thread runs behind the words; a halo keeps it from striking through small text. */
+.is3d .stage:not(.product) p { text-shadow: 0 0 3px var(--paper), 0 0 6px var(--paper), 0 0 10px var(--paper); }
+html.is3d { scroll-behavior: auto; }
+
+/* 404 */
 .notice {
   min-height: 100svh;
   display: flex;

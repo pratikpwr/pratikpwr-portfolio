@@ -33,8 +33,8 @@
 		Referrer-Policy "strict-origin-when-cross-origin"
 		X-Frame-Options "DENY"
 		Permissions-Policy "camera=(), microphone=(), geolocation=()"
-		# Allowed third parties: Umami analytics and the Web3Forms contact form API.
-		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://umami-production-b32b.up.railway.app; connect-src 'self' https://umami-production-b32b.up.railway.app https://api.web3forms.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; form-action 'self' https://api.web3forms.com https://web3forms.com; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+		# Allowed third party: Umami analytics.
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://umami-production-b32b.up.railway.app; connect-src 'self' https://umami-production-b32b.up.railway.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
 		-Server
 	}
 

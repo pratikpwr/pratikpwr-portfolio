@@ -2,29 +2,29 @@
 import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
 import Rail from '../components/Rail.astro';
-import Hero from '../components/Hero.astro';
-import About from '../components/About.astro';
-import Numbers from '../components/Numbers.astro';
-import Nirmo from '../components/Nirmo.astro';
-import Work from '../components/Work.astro';
-import Skills from '../components/Skills.astro';
-import Experience from '../components/Experience.astro';
-import Contact from '../components/Contact.astro';
+import Intro from '../components/scenes/Intro.astro';
+import Journey from '../components/scenes/Journey.astro';
+import Craft from '../components/scenes/Craft.astro';
+import Work from '../components/scenes/Work.astro';
+import Finale from '../components/scenes/Finale.astro';
 ---
 
 <Base>
   <Nav />
   <Rail />
+  <canvas class="thread" aria-hidden="true" data-thread></canvas>
   <main id="main">
-    <div id="top">
-      <Hero />
-      <About />
-      <Numbers />
-      <Nirmo />
-      <Work />
-      <Skills />
-      <Experience />
-      <Contact />
-    </div>
+    <Intro />
+    <Journey />
+    <Craft />
+    <Work />
+    <Finale />
   </main>
+  <!-- Gives the page its scroll length while the scenes stay on screen. -->
+  <div aria-hidden="true" data-spacer></div>
 </Base>
+
+<script>
+  import '../scripts/journey.js';
+  import '../scripts/controls.js';
+</script>

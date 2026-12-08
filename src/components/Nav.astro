@@ -7,10 +7,10 @@ const base = isHome ? '' : '/';
 
 const links = [
   { id: 'about', label: 'About' },
-  { id: 'nirmo', label: 'Nirmo' },
+  { id: 'journey', label: 'Journey' },
+  { id: 'craft', label: 'What I do' },
   { id: 'work', label: 'Work' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'experience', label: 'Experience' },
+  { id: 'nirmo', label: 'Nirmo' },
   { id: 'contact', label: 'Say hello' },
 ];
 
@@ -88,7 +88,8 @@ const social = [
     color: var(--ink);
     transition: background-color 0.3s, color 0.3s;
   }
-  .site-header[data-scrolled] { background: var(--paper); }
+  /* Without the camera flight the page scrolls under the header, so it needs a backing. */
+  :global(html.js:not(.is3d)) .site-header { background: var(--paper); }
   .brand { font-size: 22px; letter-spacing: 0.03em; text-decoration: none; white-space: nowrap; }
   .actions { display: flex; align-items: center; gap: clamp(14px, 3vw, 32px); }
   .action {
