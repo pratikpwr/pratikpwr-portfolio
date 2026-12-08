@@ -29,6 +29,13 @@ The script resizes each photo and removes its location and camera data. The
 originals say where they were taken. File name order is display order: the first
 photo of a trip is its cover, and the rest appear on its story page.
 
+- A set's folder in `photos/` must hold **every** photo you want shown, because the
+  script replaces that set. Keep your originals: git does not have them.
+- To take photos down, empty the folder and run the script again, or delete the
+  copies in `src/assets/photos/`.
+- Never copy a camera file into `src/assets/photos/` yourself. The build rejects
+  it, but by then a commit and push would already have published it.
+
 ## Write a trip story
 
 Each file in `src/content/trips/` is one story page. Write under the headings, then
@@ -101,6 +108,7 @@ Playwright cannot find a browser, run `npx playwright install chromium` once.
 | `src/styles/global.css` | Design tokens, base type and shared controls. |
 | `public/Pratik-Pawar-Resume.pdf` | The résumé. Replace the file to update it. |
 | `scripts/photos.mjs` | Prepares photos for the web. |
+| `scripts/check-photos.mjs` | Runs before each build and rejects photos that skipped the import. |
 | `scripts/og.mjs` | Renders the 1200 × 630 social preview image. |
 | `Caddyfile` | Production server: caching, security headers, `www` redirect, 404 page. |
 

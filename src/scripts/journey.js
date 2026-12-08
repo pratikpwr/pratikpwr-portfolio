@@ -33,6 +33,7 @@ function fly() {
       fx: el.dataset.fx,
       night: el.dataset.theme === 'night',
       fit: el.querySelector('[data-fit]'),
+      words: el.querySelector('[data-fit], .foot, .end'),
       letters: [...el.querySelectorAll('[data-letter]')],
       counts: [...el.querySelectorAll('[data-count]')],
       p: -1,
@@ -250,8 +251,11 @@ function fly() {
       else delete el.dataset.theme;
     }
     updateRail(camera);
-    const rider = drawRoad(context, road, { camera, width, height, colors, drawn });
-    canvas.dataset.rider = rider ? rider.map(Math.round).join(',') : '';
+    const onScreen = scenes.find((s) => s.el.classList.contains('live') && s.fx !== 'flare');
+    const words = onScreen?.words?.getBoundingClientRect();
+    const rider = drawRoad(context, road, { camera, width, height, colors, words, drawn });
+    canvas.dataset.rider = rider ? `${Math.round(rider[0])},${Math.round(rider[1])}` : '';
+    canvas.dataset.faded = String(Boolean(rider) && rider[2] < 0.5);
   }
 
   /* ---------- loop: the camera eases after the scroll position ---------- */

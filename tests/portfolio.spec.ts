@@ -1,11 +1,16 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 const sections = ['about', 'journey', 'rides', 'craft', 'work', 'nirmo', 'contact'];
-const stories = [
-  { slug: 'ladakh', title: 'Ladakh' },
-  { slug: 'goa', title: 'Goa' },
-  { slug: 'weekends', title: 'Weekends near Nashik' },
-];
+// Read from the trip files, so publishing a story does not break the tests.
+const stories = readdirSync('src/content/trips').map((file) => {
+  const text = readFileSync(`src/content/trips/${file}`, 'utf8');
+  return {
+    slug: file.replace(/\.md$/, ''),
+    title: /^title:\s*['"]?(.*?)['"]?\s*$/m.exec(text)![1],
+    draft: /^draft:\s*true\s*$/m.test(text),
+  };
+});
 const PAPER = 'rgb(236, 234, 226)';
 const NIGHT = 'rgb(11, 12, 11)';
 
@@ -124,6 +129,31 @@ test.describe('camera flight', () => {
       expect(box.width).toBeGreaterThanOrEqual(width - 1);
     });
   }
+
+  test('the rider fades where words reach him, and is solid where they do not', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await open(page);
+    const road = page.locator('canvas[data-road]');
+    await expect(road).toHaveAttribute('data-rider', /\d+,\d+/);
+    for (const [id, faded] of [['about', 'true'], ['numbers', 'false']]) {
+      await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), Number(await page.locator(`#${id}`).getAttribute('data-at')));
+      await expect(page.locator(`#${id}`)).toHaveClass(/\blive\b/);
+      await expect(page.locator('html')).not.toHaveClass(/\bmoving\b/);
+      await expect(road, id).toHaveAttribute('data-faded', faded);
+    }
+  });
+
+  test('the Ladakh milestones do not overlap on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await open(page, '/#ladakh-route');
+    await expect(page.locator('html')).not.toHaveClass(/\bmoving\b/);
+    const boxes = await page.locator('#ladakh-route .stone').evaluateAll((stones) => stones.map((s) => s.getBoundingClientRect().toJSON()));
+    const overlapping = boxes.flatMap((a, i) =>
+      boxes.slice(i + 1).filter((b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1),
+    );
+    expect(boxes.length).toBeGreaterThan(5);
+    expect(overlapping).toEqual([]);
+  });
 
   test('a ride story opens from its scene, and Back returns there', async ({ page }) => {
     await open(page, '/#ladakh-route');
@@ -375,24 +405,27 @@ test.describe('content', () => {
 });
 
 test.describe('ride stories', () => {
-  for (const { slug, title } of stories) {
-    test(`${title} has its own page, marked as a draft`, async ({ page }) => {
+  for (const { slug, title, draft } of stories) {
+    test(`${title} has its own page`, async ({ page }) => {
       const response = await page.goto(`/rides/${slug}/`);
       expect(response!.status()).toBe(200);
       await expect(page).toHaveTitle(new RegExp(title));
       await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
-      await expect(page.getByText('This story is still being written')).toBeVisible();
-      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+      // A draft says so and stays out of search engines.
+      await expect(page.getByText('This story is still being written')).toHaveCount(draft ? 1 : 0);
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', draft ? /^noindex/ : /^index/);
       await expect(page.locator('html')).not.toHaveClass(/\bis3d\b/);
       await expect(page.getByRole('link', { name: 'Back to the road' })).toHaveAttribute('href', '/#rides');
       await expectNoOverflow(page);
     });
   }
 
-  test('draft stories stay out of the sitemap', async ({ request }) => {
+  test('draft stories stay out of the sitemap, and published ones are in it', async ({ request }) => {
     const sitemap = await (await request.get('/sitemap-0.xml')).text();
     expect(sitemap).toContain('https://pratikpwr.me/');
-    expect(sitemap).not.toContain('/rides/');
+    for (const { slug, draft } of stories) {
+      expect(sitemap.includes(`/rides/${slug}/`), slug).toBe(!draft);
+    }
   });
 
   test('the home page links to every story', async ({ page }) => {

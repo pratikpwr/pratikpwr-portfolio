@@ -26,7 +26,7 @@ const [, ...gallery] = photosFor(trip.id);
   <Nav />
   <main id="main" class="story">
     <div class="cover">
-      <Shot set={trip.id} art={art} alt={title} sizes="100vw" />
+      <Shot set={trip.id} art={art} alt={title} sizes="(max-aspect-ratio: 1/1) 93vh, 100vw" />
     </div>
     <article class="wrap">
       {when && <p class="label">{when}</p>}

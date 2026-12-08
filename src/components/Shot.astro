@@ -16,7 +16,7 @@ const photo = photosFor(set)[index];
 ---
 
 {photo ? (
-  <Image src={photo} alt={alt} widths={[480, 960, 1600, 2400]} sizes={sizes} loading="lazy" />
+  <Image src={photo} alt={alt} widths={[480, 960, 1600, 2400]} sizes={sizes} loading="lazy" fetchpriority="low" />
 ) : (
   <Scenery kind={art} />
 )}

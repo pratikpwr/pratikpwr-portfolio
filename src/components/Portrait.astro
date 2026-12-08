@@ -8,7 +8,7 @@ const [photo] = photosFor('me');
 ---
 
 <figure class="portrait">
-  {photo ? <Image src={photo} alt="Pratik Pawar" widths={[320, 640, 1120]} sizes="(max-width: 800px) 40vw, 24vw" /> : (
+  {photo ? <Image src={photo} alt="Pratik Pawar" widths={[320, 640, 1120]} sizes="(max-width: 800px) 80vw, 34vw" /> : (
   <Fragment>
   <svg viewBox="0 0 220 520" role="img" aria-label="Placeholder figure; a photo of Pratik goes here">
     <defs>
@@ -34,7 +34,10 @@ const [photo] = photosFor('me');
 <style>
   .portrait { display: grid; justify-items: center; gap: 8px; }
   svg, .portrait :global(img) { height: min(70vh, 560px); width: auto; }
+  /* A wide photo is fitted inside its space instead of being stretched into it. */
+  .portrait :global(img) { max-width: min(34vw, 460px); object-fit: contain; }
   @media (max-width: 800px) {
     svg, .portrait :global(img) { height: 22vh; }
+    .portrait :global(img) { max-width: 80vw; }
   }
 </style>

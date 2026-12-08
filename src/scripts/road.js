@@ -123,7 +123,7 @@ function spline(points, z) {
 }
 
 /** Draws the visible stretch of road and the rider on it. `drawn` (0 to 1) animates it in. */
-export function drawRoad(context, curve, { camera, width, height, colors, drawn = 1 }) {
+export function drawRoad(context, curve, { camera, width, height, colors, words, drawn = 1 }) {
   context.clearRect(0, 0, width, height);
   if (!curve) return null;
 
@@ -176,12 +176,17 @@ export function drawRoad(context, curve, { camera, width, height, colors, drawn 
   const [x, y] = place(BIKE);
   // Lean into the bend that is coming.
   const bend = sample(curve, camera + BIKE + 0.12).x - sample(curve, camera + BIKE - 0.02).x;
-  drawRider(context, { x, y, lean: Math.max(-0.4, Math.min(0.4, bend * 1.8)), scale: width < 700 ? 0.8 : 1.2, colors });
-  return [x, y];
+  const scale = width < 700 ? 0.8 : 1.2;
+  // `words` is the box of the scene on screen. Where it reaches the rider, he fades.
+  const under = words && x > words.left - 28 * scale && x < words.right + 28 * scale;
+  const overlap = under ? Math.max(0, Math.min(1, (words.bottom - (y - 88 * scale)) / 30)) : 0;
+  const solid = 1 - 0.8 * overlap;
+  drawRider(context, { x, y, lean: Math.max(-0.4, Math.min(0.4, bend * 1.8)), scale, solid, colors });
+  return [x, y, solid];
 }
 
 // A motorcycle and its rider seen from behind. (x, y) is where the tyre meets the road.
-function drawRider(context, { x, y, lean, scale, colors }) {
+function drawRider(context, { x, y, lean, scale, solid, colors }) {
   const box = (left, top, w, h, r, color) => {
     context.fillStyle = color;
     context.beginPath();
@@ -198,12 +203,12 @@ function drawRider(context, { x, y, lean, scale, colors }) {
   context.save();
   context.translate(x, y);
   context.scale(scale, scale);
-  context.globalAlpha = 0.18;
+  context.globalAlpha = 0.18 * solid;
   context.fillStyle = colors.ink;
   context.beginPath();
   context.ellipse(0, 1, 22, 4, 0, 0, Math.PI * 2);
   context.fill();
-  context.globalAlpha = 1;
+  context.globalAlpha = solid;
   context.rotate(lean);
 
   context.strokeStyle = colors.ink;
