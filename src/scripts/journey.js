@@ -104,9 +104,9 @@ function fly() {
   }
 
   /* ---------- colours: paper fades to night and back ---------- */
-  const paper = { '--paper': [236, 234, 226], '--ink': [18, 20, 19], '--soft': [94, 99, 96], '--line': [211, 208, 198], '--accent': [34, 52, 224] };
-  const night = { '--paper': [11, 12, 11], '--ink': [241, 241, 238], '--soft': [154, 160, 156], '--line': [42, 45, 43], '--accent': [124, 138, 255] };
-  const colors = { paper: 'rgb(236, 234, 226)', ink: 'rgb(18, 20, 19)', accent: 'rgb(34, 52, 224)', flare: '#f47920' };
+  const paper = { '--paper': [236, 234, 226], '--ink': [18, 20, 19], '--soft': [94, 99, 96], '--line': [211, 208, 198], '--accent': [34, 52, 224], '--edge': [44, 47, 51], '--centre': [247, 189, 0] };
+  const night = { '--paper': [11, 12, 11], '--ink': [241, 241, 238], '--soft': [154, 160, 156], '--line': [42, 45, 43], '--accent': [124, 138, 255], '--edge': [116, 122, 128], '--centre': [255, 205, 40] };
+  const colors = { paper: 'rgb(236, 234, 226)', ink: 'rgb(18, 20, 19)', accent: 'rgb(34, 52, 224)', flare: '#f47920', edge: 'rgb(44, 47, 51)', centre: 'rgb(247, 189, 0)' };
   let lastShade = -1;
 
   function shade(amount) {

@@ -13,8 +13,8 @@ const FAR = 1;
 const BIKE = 0.24; // how far ahead the rider stays
 const horizon = (width) => (width < 700 ? 0.66 : 0.6); // low, so the road runs under the words
 const DASH = 0.035; // length of one centre-line dash, and of one gap
-const HALF = 7; // half the road's width in pixels, one unit ahead
-const WIDEST = 70;
+const HALF = 8.75; // half the road's width in pixels, one unit ahead
+const WIDEST = 88;
 
 const straight = (sway) => [0.28, 0.5, 0.74, FAR].map((d, i) => [d, i % 2 ? sway : -sway, 0.15]);
 
@@ -142,9 +142,9 @@ export function drawRoad(context, curve, { camera, width, height, colors, words,
   });
   const fade = (d) => (d < 0.55 ? 1 : Math.max(0.1, 1 - ((d - 0.55) / (FAR - 0.55)) * 0.9));
 
-  // A faint surface, so it reads as a road and the words stay clear.
-  context.globalAlpha = 0.07;
-  context.fillStyle = colors.accent;
+  // A faint graphite surface, so it reads as a road and the words stay clear.
+  context.globalAlpha = 0.08;
+  context.fillStyle = colors.edge;
   context.beginPath();
   for (const p of points) context.lineTo(p.x - p.half, p.y);
   for (let i = steps; i >= 0; i--) context.lineTo(points[i].x + points[i].half, points[i].y);
@@ -161,13 +161,14 @@ export function drawRoad(context, curve, { camera, width, height, colors, words,
     const a = points[i - 1];
     const b = points[i];
     context.globalAlpha = fade(b.d);
-    context.strokeStyle = colors.accent;
-    context.lineWidth = Math.min(3, Math.max(0.7, 0.9 / b.d));
+    context.strokeStyle = colors.edge;
+    context.lineWidth = Math.min(4.5, Math.max(1, 1.3 / b.d));
     segment(a, b, -1);
     segment(a, b, 1);
     // The dashes belong to the road, so they stream past as the camera moves.
     if (Math.floor((camera + b.d) / DASH) % 2) continue;
-    context.strokeStyle = colors.flare;
+    context.strokeStyle = colors.centre;
+    context.lineWidth = Math.min(3.5, Math.max(0.9, 1.1 / b.d));
     segment(a, b, 0);
   }
   context.globalAlpha = 1;

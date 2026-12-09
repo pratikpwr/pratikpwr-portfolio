@@ -99,6 +99,44 @@ test.describe('camera flight', () => {
     await expect.poll(async () => (await roadInk(page)).position).not.toBe(before.position);
   });
 
+  test('the road has graphite sides and a yellow centre line', async ({ page }) => {
+    await open(page);
+    await page.waitForTimeout(2800);
+    // Count solid pixels by colour: graphite (dark grey), yellow, and blue.
+    const count = () =>
+      page.locator('canvas[data-road]').evaluate((canvas: HTMLCanvasElement) => {
+        const { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height);
+        const found = { graphite: 0, yellow: 0, blue: 0 };
+        for (let i = 0; i < data.length; i += 4) {
+          const [r, g, b, a] = [data[i], data[i + 1], data[i + 2], data[i + 3]];
+          if (a < 200) continue;
+          if (r > 200 && g > 150 && b < 90) found.yellow += 1;
+          else if (b > r + 80 && b > g + 80) found.blue += 1;
+          else if (Math.max(r, g, b) < 90 && Math.max(r, g, b) - Math.min(r, g, b) < 14 && r > 20) found.graphite += 1;
+        }
+        return found;
+      });
+    // Paper scene: the sides read dark and the dashes yellow. Blue is left to the rider's tail.
+    await expect.poll(async () => (await count()).graphite).toBeGreaterThan(300);
+    await expect.poll(async () => (await count()).yellow).toBeGreaterThan(100);
+    expect((await count()).blue).toBeLessThan(2500);
+  });
+
+  test('the road stays visible in the night scene', async ({ page }) => {
+    await open(page, '/#numbers');
+    await expect(page.locator('html')).not.toHaveClass(/\bmoving\b/);
+    await expect(page.locator('#numbers')).toHaveClass(/\blive\b/);
+    await expect.poll(async () => (await roadInk(page)).pixels).toBeGreaterThan(300);
+    // The night paper is near black, so the sides must be lighter than it to show.
+    const darkest = await page.locator('canvas[data-road]').evaluate((canvas: HTMLCanvasElement) => {
+      const { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height);
+      let sides = 0;
+      for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 200 && Math.max(data[i], data[i + 1], data[i + 2]) > 60) sides += 1;
+      return sides;
+    });
+    expect(darkest).toBeGreaterThan(300);
+  });
+
   test('the rider stays on the screen in every scene', async ({ page }) => {
     test.slow();
     await open(page);
