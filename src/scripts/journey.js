@@ -104,9 +104,9 @@ function fly() {
   }
 
   /* ---------- colours: paper fades to night and back ---------- */
-  const paper = { '--paper': [236, 234, 226], '--ink': [18, 20, 19], '--soft': [94, 99, 96], '--line': [211, 208, 198], '--accent': [34, 52, 224], '--edge': [44, 47, 51], '--centre': [247, 189, 0] };
-  const night = { '--paper': [11, 12, 11], '--ink': [241, 241, 238], '--soft': [154, 160, 156], '--line': [42, 45, 43], '--accent': [124, 138, 255], '--edge': [116, 122, 128], '--centre': [255, 205, 40] };
-  const colors = { paper: 'rgb(236, 234, 226)', ink: 'rgb(18, 20, 19)', accent: 'rgb(34, 52, 224)', flare: '#f47920', edge: 'rgb(44, 47, 51)', centre: 'rgb(247, 189, 0)' };
+  const paper = { '--paper': [236, 234, 226], '--ink': [18, 20, 19], '--soft': [94, 99, 96], '--line': [211, 208, 198], '--accent': [34, 52, 224], '--edge': [32, 34, 37], '--centre': [247, 189, 0], '--asphalt': [66, 68, 72] };
+  const night = { '--paper': [11, 12, 11], '--ink': [241, 241, 238], '--soft': [154, 160, 156], '--line': [42, 45, 43], '--accent': [124, 138, 255], '--edge': [116, 122, 128], '--centre': [255, 205, 40], '--asphalt': [46, 48, 52] };
+  const colors = { paper: 'rgb(236, 234, 226)', ink: 'rgb(18, 20, 19)', accent: 'rgb(34, 52, 224)', flare: '#f47920', edge: 'rgb(32, 34, 37)', centre: 'rgb(247, 189, 0)', asphalt: 'rgb(66, 68, 72)', night: 0 };
   let lastShade = -1;
 
   function shade(amount) {
@@ -243,6 +243,7 @@ function fly() {
       }
     }
 
+    colors.night = dusk;
     shade(dusk);
     const theme = covered > 0.5 ? coverTheme : '';
     for (const el of [header, rail]) {
@@ -252,7 +253,12 @@ function fly() {
     }
     updateRail(camera);
     const onScreen = scenes.find((s) => s.el.classList.contains('live') && s.fx !== 'flare');
-    const words = onScreen?.words?.getBoundingClientRect();
+    // The words themselves, not the box around them, so only real text makes the rider fade.
+    const words = onScreen?.words
+      ? [...onScreen.words.querySelectorAll('*')]
+          .filter((el) => !el.children.length && el.textContent.trim())
+          .map((el) => el.getBoundingClientRect())
+      : undefined;
     const rider = drawRoad(context, road, { camera, width, height, colors, words, drawn });
     canvas.dataset.rider = rider ? `${Math.round(rider[0])},${Math.round(rider[1])}` : '';
     canvas.dataset.faded = String(Boolean(rider) && rider[2] < 0.5);
