@@ -96,7 +96,7 @@ const way = ride
     : null;
 
 // The rider waits a short way up the road. scroll.js moves the rider on from there.
-const riderAt = way ? way.points[Math.round(way.points.length * 0.24)] : null;
+const riderAt = way ? way.points[Math.round(way.points.length * 0.3)] : null;
 const prayer = ride
   ? flags([950, 636], [1160, 656], 11, 16)
   : scene === 'pass'

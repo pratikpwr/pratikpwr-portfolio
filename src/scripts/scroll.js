@@ -77,7 +77,7 @@ if (!reduce) {
       timeline.to(
         rider,
         {
-          motionPath: { path: road, start: 0.24, end: 0.97 },
+          motionPath: { path: road, start: 0.3, end: 0.97 },
           scale: 0.12,
           duration: 1,
           transformOrigin: '50% 100%',
