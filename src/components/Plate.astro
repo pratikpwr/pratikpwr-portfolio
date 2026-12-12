@@ -96,9 +96,9 @@ const way = ride
     : null;
 
 // The rider waits a short way up the road. scroll.js moves the rider on from there.
-const riderAt = way ? way.points[Math.round(way.points.length * 0.18)] : null;
+const riderAt = way ? way.points[Math.round(way.points.length * 0.24)] : null;
 const prayer = ride
-  ? flags([990, 712], [1210, 738], 11, 16)
+  ? flags([950, 636], [1160, 656], 11, 16)
   : scene === 'pass'
     ? flags([560, 600], [980, 590], 13, 16)
     : null;
@@ -243,8 +243,8 @@ const prayer = ride
     inset: 0;
     overflow: hidden;
     /* The edges fade into the paper, so one landscape gives way to the next. */
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 100%);
-    mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 90%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 90%, transparent 100%);
   }
   .defs { position: absolute; }
   .layer {
