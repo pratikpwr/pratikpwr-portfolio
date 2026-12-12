@@ -56,17 +56,18 @@ if (!reduce) {
     });
   });
 
-  // The hero: the rider rides up the road, the near ground rises over the name.
+  // The hero: the rider rides up the road, the far ranges sink and the name goes up and away.
   const hero = document.querySelector('[data-hero]');
   if (hero) {
     const scrub = { trigger: hero, start: 'top top', end: 'bottom top', scrub: true };
     const timeline = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: scrub });
-    hero.querySelectorAll('.plate > [data-depth]').forEach((layer) => {
+    // The near ground stays still. Layers far away sink more, so the road seems to climb.
+    hero.querySelectorAll('.plate > [data-depth]:not([data-name])').forEach((layer) => {
       const depth = Number(layer.dataset.depth);
-      timeline.to(layer, { yPercent: -depth * 40 }, 0);
+      if (depth < 0.5) timeline.to(layer, { yPercent: (0.5 - depth) * 16 }, 0);
     });
     const name = hero.querySelector('[data-name]');
-    if (name) timeline.to(name, { yPercent: -18, scale: 0.92, autoAlpha: 0.15 }, 0);
+    if (name) timeline.to(name, { yPercent: -24, scale: 0.94, autoAlpha: 0 }, 0);
     timeline.to(hero.querySelectorAll('[data-hero-meta]'), { autoAlpha: 0, y: -30 }, 0);
 
     const rider = hero.querySelector('[data-rider]');
@@ -75,7 +76,7 @@ if (!reduce) {
       timeline.to(
         rider,
         {
-          motionPath: { path: road, start: 0.12, end: 0.97 },
+          motionPath: { path: road, start: 0.18, end: 0.97 },
           scale: 0.12,
           transformOrigin: '50% 100%',
         },

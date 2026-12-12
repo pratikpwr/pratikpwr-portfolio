@@ -71,7 +71,7 @@ const setup = setups[scene];
 // The hero valley: snowy slopes on both sides and a low middle for the road.
 if (ride) {
   setup.mid = { base: 640, height: 250, peaks: 5, fill: ['#998877', '#ebe5d9'], snowline: 470 };
-  setup.near = { base: 720, height: 130, peaks: 3, fill: ['#d9d4ca', '#f5f2ec'], bowl: 170 };
+  setup.near = { base: 700, height: 150, peaks: 3, fill: ['#d9d4ca', '#f5f2ec'], bowl: 190 };
 }
 
 const far = ridge(seed, setup.far);
@@ -83,11 +83,11 @@ const wc = `${uid}-wc`;
 const fills = (['far', 'mid', 'near'] as const).map((name) => ({ name, id: `${uid}-${name}`, colours: setup[name].fill }));
 
 const way = ride
-  ? road([760, H + 40], [
-      [[860, 820], [1120, 760], [980, 700]],
-      [[860, 655], [640, 650], [760, 612]],
-      [[840, 590], [880, 586], [820, 572]],
-    ], 360, 5)
+  ? road([840, H + 40], [
+      [[800, 860], [680, 820], [700, 760]],
+      [[715, 715], [900, 705], [880, 665]],
+      [[865, 635], [770, 630], [800, 604]],
+    ], 250, 4)
   : scene === 'pass'
     ? road([1000, H + 40], [
         [[880, 820], [640, 760], [760, 700]],
@@ -96,9 +96,9 @@ const way = ride
     : null;
 
 // The rider waits a short way up the road. scroll.js moves the rider on from there.
-const riderAt = way ? way.points[Math.round(way.points.length * 0.12)] : null;
+const riderAt = way ? way.points[Math.round(way.points.length * 0.18)] : null;
 const prayer = ride
-  ? flags([1170, 760], [1390, 800], 11, 20)
+  ? flags([990, 712], [1210, 738], 11, 16)
   : scene === 'pass'
     ? flags([560, 600], [980, 590], 13, 16)
     : null;
