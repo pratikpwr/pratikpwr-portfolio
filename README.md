@@ -1,6 +1,6 @@
 # pratikpwr.me — Portfolio
 
-Portfolio of **Pratik Pawar**, Senior Flutter Developer (Nashik, India).
+Portfolio of **Pratik Pawar**, Software Engineer — Mobile & AI (Nashik, India).
 
 The site uses [Astro 7](https://astro.build). Astro builds static HTML with
 optimized images and self-hosted fonts. A motion layer (GSAP ScrollTrigger and
