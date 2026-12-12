@@ -1,0 +1,41 @@
+---
+import Chapter from '../Chapter.astro';
+import { chapters } from '../../data/route';
+import { resumeHref } from '../../data/portfolio';
+import { site, socials, youtube, instagram } from '../../data/site';
+
+const stop = chapters.find((c) => c.section === 'contact')!;
+const year = new Date().getFullYear();
+const links = [...socials, ...(youtube ? [{ href: youtube.url, label: 'YouTube' }] : []), ...(instagram ? [{ href: instagram.url, label: 'Instagram' }] : [])];
+---
+
+<Chapter stop={stop} class="contact">
+  <div class="panel end" data-reveal>
+    <p class="label">End of the road</p>
+    <h2 id="contact-h" class="poster">Let’s build something</h2>
+    <div class="reach">
+      <a class="mail mid" href={`mailto:${site.email}`}>{site.email}</a>
+      <button class="pill" type="button" data-copy={site.email} hidden>Copy email</button>
+    </div>
+    <div class="actions">
+      <a class="cta" href={resumeHref} target="_blank" rel="noopener">Download résumé</a>
+    </div>
+    <footer class="label">
+      <span>© {year} {site.name}</span>
+      {links.map((l) => <a href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>)}
+    </footer>
+  </div>
+</Chapter>
+
+<style>
+  .contact { min-height: 130vh; padding-bottom: 8vh; }
+  .end { max-width: 980px; }
+  h2 { margin-top: 10px; font-size: clamp(64px, 10vw, 160px); }
+  .reach { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 22px; }
+  .mail { font-size: clamp(24px, 3.2vw, 44px); text-decoration: none; overflow-wrap: anywhere; border-bottom: 2px solid var(--accent); }
+  .mail:hover { color: var(--accent); }
+  .actions { margin-top: 26px; }
+  footer { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 40px; padding-top: 18px; border-top: 1px solid rgb(18 20 19 / 0.12); }
+  footer a { color: var(--ink); text-decoration: none; padding: 6px 0; }
+  footer a:hover { color: var(--accent); }
+</style>

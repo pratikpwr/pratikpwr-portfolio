@@ -1,0 +1,263 @@
+---
+// A drawn landscape that fills its parent, in soft watercolor washes.
+// Each layer has its own depth, so scroll.js can move the layers at different speeds.
+// The "between" slot goes in front of the far mountains and behind the near ground.
+import { W, H, ridge, area, snow, shade, pines, dunes, road, flags } from '../lib/landscape';
+import type { Scene } from '../data/route';
+
+interface Props {
+  id: string;
+  scene: Scene;
+  seed?: number;
+  /** A road with a rider and prayer flags in front (the hero). */
+  ride?: boolean;
+  /** A lake in the valley floor. */
+  water?: boolean;
+}
+
+const { id, scene, seed = 7, ride = false, water = false } = Astro.props;
+
+type Range = {
+  base: number;
+  height: number;
+  peaks: number;
+  fill: [string, string];
+  snowline?: number;
+  rough?: number;
+  focus?: number;
+  bowl?: number;
+};
+type Setup = { far: Range; mid: Range; near: Range };
+
+const setups: Record<Scene, Setup> = {
+  valley: {
+    far: { base: 560, height: 400, peaks: 3, fill: ['#9fb1c9', '#e4e6e2'], snowline: 330, focus: 0.5 },
+    mid: { base: 650, height: 250, peaks: 5, fill: ['#7d917f', '#d6dacb'], snowline: 470 },
+    near: { base: 790, height: 110, peaks: 4, fill: ['#8ea279', '#ece8d6'] },
+  },
+  river: {
+    far: { base: 560, height: 360, peaks: 4, fill: ['#aab6c8', '#e6e6e0'], snowline: 300, focus: 0.35 },
+    mid: { base: 670, height: 250, peaks: 5, fill: ['#a48a6a', '#e7dccb'], snowline: 450 },
+    near: { base: 840, height: 110, peaks: 5, fill: ['#b7a68c', '#efe9dc'] },
+  },
+  town: {
+    far: { base: 560, height: 320, peaks: 3, fill: ['#a7b3c7', '#e5e6e2'], snowline: 360, focus: 0.62 },
+    mid: { base: 690, height: 220, peaks: 4, fill: ['#b5966d', '#eee4d2'] },
+    near: { base: 850, height: 90, peaks: 4, fill: ['#c5ad87', '#f1ead9'] },
+  },
+  dunes: {
+    far: { base: 560, height: 360, peaks: 4, fill: ['#b4aac2', '#e8e4e3'], snowline: 320 },
+    mid: { base: 660, height: 230, peaks: 5, fill: ['#9a7d67', '#e6d8c6'] },
+    near: { base: 900, height: 40, peaks: 3, fill: ['#d8b98a', '#f2e8d2'] },
+  },
+  lake: {
+    far: { base: 570, height: 320, peaks: 4, fill: ['#b19c98', '#ece2db'], snowline: 340, focus: 0.3 },
+    mid: { base: 620, height: 170, peaks: 6, fill: ['#a5826a', '#e8d9c7'] },
+    near: { base: 840, height: 40, peaks: 3, fill: ['#d7c6a5', '#f2ecde'] },
+  },
+  pass: {
+    far: { base: 560, height: 380, peaks: 4, fill: ['#b3bfd0', '#eff0ee'], snowline: 470 },
+    mid: { base: 690, height: 260, peaks: 4, fill: ['#c3c9d1', '#f2f1ee'], snowline: 610 },
+    near: { base: 760, height: 160, peaks: 3, fill: ['#dcd8d0', '#f6f3ed'], bowl: 140 },
+  },
+  meadow: {
+    far: { base: 560, height: 360, peaks: 4, fill: ['#a9b5c9', '#e7e8e4'], snowline: 330 },
+    mid: { base: 650, height: 200, peaks: 5, fill: ['#a08467', '#e9dcca'] },
+    near: { base: 820, height: 70, peaks: 4, fill: ['#b2aa69', '#efe9cc'] },
+  },
+};
+
+const setup = setups[scene];
+// The hero valley: snowy slopes on both sides and a low middle for the road.
+if (ride) {
+  setup.mid = { base: 640, height: 250, peaks: 5, fill: ['#998877', '#ebe5d9'], snowline: 470 };
+  setup.near = { base: 720, height: 130, peaks: 3, fill: ['#d9d4ca', '#f5f2ec'], bowl: 170 };
+}
+
+const far = ridge(seed, setup.far);
+const mid = ridge(seed + 1, setup.mid);
+const near = ridge(seed + 2, setup.near);
+
+const uid = `p-${id}`;
+const wc = `${uid}-wc`;
+const fills = (['far', 'mid', 'near'] as const).map((name) => ({ name, id: `${uid}-${name}`, colours: setup[name].fill }));
+
+const way = ride
+  ? road([760, H + 40], [
+      [[860, 820], [1120, 760], [980, 700]],
+      [[860, 655], [640, 650], [760, 612]],
+      [[840, 590], [880, 586], [820, 572]],
+    ], 360, 5)
+  : scene === 'pass'
+    ? road([1000, H + 40], [
+        [[880, 820], [640, 760], [760, 700]],
+        [[860, 650], [900, 640], [840, 612]],
+      ], 280, 6)
+    : null;
+
+// The rider waits a short way up the road. scroll.js moves the rider on from there.
+const riderAt = way ? way.points[Math.round(way.points.length * 0.12)] : null;
+const prayer = ride
+  ? flags([1170, 760], [1390, 800], 11, 20)
+  : scene === 'pass'
+    ? flags([560, 600], [980, 590], 13, 16)
+    : null;
+---
+
+<div class={`plate plate-${scene}`} data-plate>
+  <svg class="defs" width="0" height="0" aria-hidden="true">
+    <defs>
+      <!-- Wobbly, soaked edges: a watercolor wash. -->
+      <filter id={wc} x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.011 0.026" numOctaves="3" seed={seed} result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="16" xChannelSelector="R" yChannelSelector="G" />
+        <feGaussianBlur stdDeviation="0.6" />
+      </filter>
+      {fills.map((f) => (
+        <linearGradient id={f.id} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color={f.colours[0]} />
+          <stop offset="0.75" stop-color={f.colours[1]} />
+        </linearGradient>
+      ))}
+      <linearGradient id={`${uid}-water`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color={scene === 'meadow' ? '#1d5f8c' : '#2c8fb3'} />
+        <stop offset="0.55" stop-color={scene === 'meadow' ? '#4f93bb' : '#73c4cf'} />
+        <stop offset="1" stop-color="#d9ece6" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <div class="layer sky" data-depth="0.05"></div>
+
+  <div class="layer" data-depth="0.12">
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <g filter={`url(#${wc})`}>
+        <path d={area(far)} fill={`url(#${uid}-far)`} opacity="0.85" />
+        <path d={shade(far, seed + 10, 150)} fill="#5f6f86" opacity="0.18" />
+        {setup.far.snowline && <path d={snow(far, seed + 11, setup.far.snowline)} fill="#fbfaf6" opacity="0.92" />}
+      </g>
+    </svg>
+  </div>
+
+  <div class="layer" data-depth="0.25">
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <g filter={`url(#${wc})`}>
+        <path d={area(mid)} fill={`url(#${uid}-mid)`} />
+        <path d={shade(mid, seed + 12, 110)} fill="#4a3c30" opacity="0.16" />
+        {setup.mid.snowline && <path d={snow(mid, seed + 13, setup.mid.snowline)} fill="#fbfaf6" opacity="0.9" />}
+        {scene === 'town' && (
+          <g class="leh">
+            <path d="M700 612h24v-18h14v18h30v-26h20v26h22v-14h16v14h30v40H700z" fill="#efe6d4" opacity="0.95" />
+            <path d="M690 652h170" stroke="#8a6c4c" stroke-width="3" opacity="0.5" />
+            <path d="M1040 600c0-26 18-40 34-40s34 14 34 40zM1062 560l12-40 12 40zM1028 600h92v14h-92z" fill="#f7f2e7" />
+            <path d="M1074 520v-14" stroke="#c9352b" stroke-width="3" />
+          </g>
+        )}
+      </g>
+    </svg>
+  </div>
+
+  {(scene === 'valley' || scene === 'river' || scene === 'lake' || scene === 'meadow' || scene === 'dunes' || water) && (
+    <div class="layer" data-depth="0.4">
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <g filter={`url(#${wc})`}>
+          {(scene === 'lake' || scene === 'meadow' || water) && (
+            <g>
+              <path d={scene === 'lake' ? 'M-40 600C400 590 1200 596 1640 604V900H-40Z' : 'M-40 668C380 650 1180 656 1640 676V900H-40Z'} fill={`url(#${uid}-water)`} />
+              <path d={scene === 'lake' ? 'M120 640h260M620 660h420M1180 648h300M300 700h500' : 'M200 690h300M900 700h360'} stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.6" />
+            </g>
+          )}
+          {scene === 'river' && (
+            <path d="M-40 700C300 660 520 720 760 690S1220 650 1640 690V720C1240 690 1000 740 760 722S300 700 -40 740Z" fill={`url(#${uid}-water)`} opacity="0.9" />
+          )}
+          {scene === 'valley' && !ride && <path d={pines(seed + 20, 70, 600, 110, 70)} fill="#3d5a47" opacity="0.85" />}
+          {scene === 'dunes' && <path d={dunes(seed + 21, 780, 150, 5)} fill={`url(#${uid}-near)`} />}
+        </g>
+      </svg>
+    </div>
+  )}
+
+  <slot name="between" />
+
+  <div class="layer front" data-depth="0.6">
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <g filter={`url(#${wc})`}>
+        {scene !== 'dunes' && <path d={area(near)} fill={`url(#${uid}-near)`} />}
+        <path d={shade(near, seed + 14, 70)} fill="#6e5a46" opacity="0.22" />
+        {scene === 'valley' && !ride && <path d={pines(seed + 22, 26, 760, 120, 120, 0, 420) + pines(seed + 23, 26, 760, 120, 120, 1180, 1600)} fill="#2f4a3a" opacity="0.9" />}
+        {ride && (
+          <g fill="#8d7a64" opacity="0.55">
+            <path d="M120 840l60-40 70 10 30 40zM1330 870l40-50 80 20 10 40zM300 760l40-20 40 10 10 20zM1240 720l26-14 30 8 6 14z" />
+          </g>
+        )}
+      </g>
+      {way && (
+        <g class="road">
+          <path d={way.surface} fill="#3a3a3a" />
+          <path d={way.edges} fill="none" stroke="#f1eee6" stroke-width="2" opacity="0.8" />
+          <path d={way.dashes} fill="#e8b830" />
+          <path id={`${uid}-centre`} d={way.centre} fill="none" stroke="none" data-road />
+        </g>
+      )}
+      {prayer && (
+        <g class="flags">
+          <path d={prayer.string} fill="none" stroke="#5a4a3a" stroke-width="1.5" />
+          {prayer.items.map((f) => <path d={f.d} fill={f.fill} opacity="0.92" />)}
+        </g>
+      )}
+      {scene === 'pass' && (
+        <g class="board" transform="translate(1180 520)">
+          <path d="M10 60v90M150 60v90" stroke="#4a4a4a" stroke-width="6" />
+          <rect width="160" height="72" rx="4" fill="#f4d23c" stroke="#2c2c2c" stroke-width="3" />
+          <text x="80" y="32" text-anchor="middle" font-family="Bebas Neue, sans-serif" font-size="28" fill="#1a1a1a">UMLING LA</text>
+          <text x="80" y="58" text-anchor="middle" font-family="Geist Mono, monospace" font-size="14" fill="#1a1a1a">5,798 M</text>
+        </g>
+      )}
+      {riderAt && (
+        <g class="rider" transform={`translate(${riderAt[0]} ${riderAt[1]})`} data-rider>
+          <!-- A Himalayan from behind: luggage both sides, a roll bag, the rider. -->
+          <g transform="scale(0.9)">
+            <ellipse cx="0" cy="0" rx="34" ry="7" fill="#1b1b1b" opacity="0.25" />
+            <rect x="-9" y="-44" width="18" height="44" rx="8" fill="#1c1c1c" />
+            <rect x="-38" y="-66" width="22" height="30" rx="4" fill="#8a6a3e" />
+            <rect x="16" y="-66" width="22" height="30" rx="4" fill="#8a6a3e" />
+            <rect x="-6" y="-54" width="12" height="5" rx="1" fill="#c9352b" />
+            <path d="M-14 -70l-4 30M14 -70l4 30" stroke="#2b3a55" stroke-width="9" stroke-linecap="round" />
+            <ellipse cx="0" cy="-72" rx="24" ry="9" fill="#6b5536" />
+            <path d="M-19 -74Q-22 -104 -9 -114H9Q22 -104 19 -74Z" fill="#4c5a40" />
+            <path d="M-17 -100L-34 -94M17 -100L34 -94" stroke="#4c5a40" stroke-width="7" stroke-linecap="round" />
+            <path d="M-36 -94H36" stroke="#1f1f1f" stroke-width="3" />
+            <rect x="-12" y="-110" width="24" height="30" rx="6" fill="#8b5e34" />
+            <circle cx="0" cy="-124" r="12" fill="#b9bcbe" />
+            <path d="M-11 -128h22" stroke="#7d8184" stroke-width="3" />
+          </g>
+        </g>
+      )}
+    </svg>
+  </div>
+</div>
+
+<style>
+  .plate {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    /* The edges fade into the paper, so one landscape gives way to the next. */
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 100%);
+  }
+  .defs { position: absolute; }
+  .layer {
+    position: absolute;
+    /* Taller than the plate, so a layer can move without a gap at the bottom. */
+    inset: -6% 0 -10%;
+    will-change: transform;
+  }
+  .layer svg { width: 100%; height: 100%; }
+  .sky {
+    background:
+      radial-gradient(60% 45% at 50% 22%, rgb(250 222 170 / 0.55), transparent 70%),
+      linear-gradient(var(--paper), var(--paper));
+  }
+  .rider { will-change: transform; }
+</style>

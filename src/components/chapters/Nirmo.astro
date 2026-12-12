@@ -1,0 +1,58 @@
+---
+import Chapter from '../Chapter.astro';
+import { chapters } from '../../data/route';
+import { workItems } from '../../data/portfolio';
+
+const stop = chapters.find((c) => c.section === 'nirmo')!;
+const nirmo = workItems.find((item) => item.id === 'nirmo')!;
+const prompt = 'A habit tracker with streaks and a calm dark theme';
+---
+
+<Chapter stop={stop}>
+  <div class="panel product" data-reveal>
+    <div class="copy">
+      <p class="label badge">My product</p>
+      <h2 id="nirmo-h" class="poster">Nirmo</h2>
+      <p class="pitch">The prompt to Flutter app builder.</p>
+      <p class="desc">{nirmo.description}</p>
+      <p class="label">{nirmo.stack}</p>
+      <a class="cta" href={nirmo.href} target="_blank" rel="noopener noreferrer">Try Nirmo</a>
+    </div>
+    <div class="mock" aria-hidden="true" data-nirmo>
+      <div class="chat">
+        <p class="label">Prompt</p>
+        <p class="prompt"><span data-type={prompt}>{prompt}</span><i></i></p>
+      </div>
+      <div class="device">
+        <div class="bar" data-build></div>
+        <div class="block" data-build></div>
+        <div class="row" data-build></div>
+        <div class="row short" data-build></div>
+        <div class="fab" data-build></div>
+      </div>
+    </div>
+  </div>
+</Chapter>
+
+<style>
+  .product { display: grid; gap: clamp(24px, 4vw, 56px); align-items: center; max-width: 1100px; }
+  @media (min-width: 900px) { .product { grid-template-columns: 1.1fr 0.9fr; } }
+  .badge { display: inline-block; padding: 5px 10px; border-radius: 999px; background: var(--flare); color: #0a0a0a; }
+  h2 { margin-top: 14px; font-size: clamp(72px, 10vw, 150px); }
+  .pitch { font: 400 clamp(26px, 2.6vw, 36px)/1.1 var(--serif); }
+  .desc { margin: 14px 0; max-width: 52ch; }
+  .copy .label:not(.badge) { margin-bottom: 22px; }
+  .mock { display: grid; gap: 14px; justify-items: center; }
+  .chat { width: 100%; max-width: 360px; padding: 14px 16px; border-radius: 16px; background: #121413; color: #f1f1ee; }
+  .chat .label { color: #9aa09c; }
+  .prompt { margin-top: 6px; min-height: 3.2em; font: 400 15px/1.6 var(--mono); }
+  .prompt i { display: inline-block; width: 8px; height: 1.1em; margin-left: 2px; vertical-align: -3px; background: var(--flare); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .device { position: relative; display: grid; align-content: start; gap: 12px; width: 200px; height: 360px; padding: 34px 16px 16px; border: 8px solid #121413; border-radius: 34px; background: #1c1f2b; }
+  .device > div { border-radius: 10px; background: #2c3144; }
+  .bar { height: 22px; background: #f47920 !important; }
+  .block { height: 120px; background: linear-gradient(135deg, #2234e0, #7c8aff) !important; }
+  .row { height: 34px; }
+  .row.short { width: 70%; }
+  .fab { position: absolute; right: 18px; bottom: 18px; width: 44px; height: 44px; border-radius: 50% !important; background: #f47920 !important; }
+</style>

@@ -1,0 +1,49 @@
+---
+import Chapter from '../Chapter.astro';
+import Stone from '../Stone.astro';
+import { chapters } from '../../data/route';
+import { milestones } from '../../data/story';
+
+const stop = chapters.find((c) => c.section === 'journey')!;
+---
+
+<Chapter stop={stop}>
+  <div class="panel head" data-reveal>
+    <h2 id="journey-h" class="poster">The road so far</h2>
+    <p>From an engineering class in Nashik to payments, care apps and developer tools, one stone at a time.</p>
+  </div>
+  <ol class="milestones" data-milestones>
+    <li class="line" aria-hidden="true"><i data-line></i></li>
+    {milestones.map((m) => (
+      <li class="milestone" data-reveal>
+        <Stone name={m.year} note={m.label} />
+        <div class="panel card">
+          <p class="label">{m.year} · {m.label}</p>
+          <p class="text">{m.line}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+</Chapter>
+
+<style>
+  .head { max-width: 620px; }
+  h2 { font-size: clamp(56px, 8vw, 120px); }
+  .head p { margin-top: 12px; max-width: 44ch; font-size: 18px; }
+  .milestones { --stone: 84px; position: relative; display: grid; gap: clamp(28px, 6vh, 64px); margin-top: clamp(48px, 10vh, 120px); padding-left: 104px; }
+  .line { position: absolute; left: 41px; top: 0; bottom: 0; width: 4px; border-radius: 4px; background: rgb(18 20 19 / 0.12); }
+  .line i { position: absolute; inset: 0; border-radius: inherit; background: var(--accent); transform-origin: top; }
+  :global(html.js) .line i { transform: scaleY(0); }
+  .milestone { position: relative; display: flex; align-items: center; gap: 18px; max-width: 640px; }
+  .milestone :global(.stone) { position: absolute; left: -104px; flex: none; }
+  .card { flex: 1; padding: 18px 22px; }
+  .text { margin-top: 4px; font-size: 18px; }
+  @media (min-width: 1000px) {
+    .milestones { padding-left: 0; }
+    .line { left: 50%; margin-left: -2px; }
+    .milestone { width: 50%; max-width: none; padding-right: 72px; }
+    .milestone :global(.stone) { left: auto; right: -42px; }
+    .milestone:nth-child(odd) { margin-left: 50%; padding-right: 0; padding-left: 72px; }
+    .milestone:nth-child(odd) :global(.stone) { right: auto; left: -42px; }
+  }
+</style>

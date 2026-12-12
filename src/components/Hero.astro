@@ -1,0 +1,87 @@
+---
+// The start of the ride: the name sits between the far peaks and the road.
+import Plate from './Plate.astro';
+import { site } from '../data/site';
+---
+
+<section class="hero" id="top" data-hero aria-labelledby="hero-h">
+  <div class="pin">
+    <Plate id="hero" scene="valley" seed={11} ride>
+      <div slot="between" class="name-layer" data-depth="0.32" data-name>
+        <h1 id="hero-h" class="name poster">
+          <span>Pratik</span> <span>Pawar</span>
+          <span class="visually-hidden">, {site.title}</span>
+        </h1>
+      </div>
+    </Plate>
+    <div class="meta wrap" data-hero-meta>
+      <p class="label">{site.title} · since {site.since}</p>
+      <p class="tagline">{site.tagline}</p>
+    </div>
+    <a class="cue label" href="#about" data-hero-meta>Scroll to explore</a>
+  </div>
+</section>
+
+<style>
+  .hero { position: relative; height: 175vh; }
+  .pin {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+  }
+  .pin :global(.plate) { -webkit-mask-image: none; mask-image: none; }
+  .name-layer {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding-top: 6vh;
+    will-change: transform;
+  }
+  .name {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 0.18em;
+    font-size: clamp(96px, 19vw, 330px);
+    line-height: 0.8;
+    letter-spacing: 0.005em;
+    color: #121413;
+    text-align: center;
+  }
+  @media (max-width: 700px) {
+    .name { flex-direction: column; align-items: center; font-size: 34vw; padding-top: 4vh; }
+  }
+  .meta {
+    position: absolute;
+    left: 0;
+    bottom: clamp(24px, 6vh, 56px);
+    z-index: 3;
+    max-width: min(440px, 92vw);
+  }
+  .meta .label { color: #3d4240; }
+  .tagline {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: rgb(248 245 238 / 0.82);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    font-size: clamp(16px, 1.4vw, 19px);
+    line-height: 1.45;
+  }
+  .cue {
+    position: absolute;
+    right: var(--pad-r);
+    bottom: clamp(28px, 7vh, 64px);
+    z-index: 3;
+    display: none;
+    padding-left: 14px;
+    border-left: 2px solid var(--accent);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  @media (min-width: 700px) { .cue { display: block; } }
+</style>

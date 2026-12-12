@@ -1,0 +1,28 @@
+---
+import Chapter from '../Chapter.astro';
+import { chapters } from '../../data/route';
+import { numbers } from '../../data/story';
+
+const stop = chapters.find((c) => c.section === 'numbers')!;
+---
+
+<Chapter stop={stop}>
+  <h2 id="numbers-h" class="visually-hidden">In numbers</h2>
+  <ul class="numbers">
+    {numbers.map((n) => (
+      <li class="panel" data-reveal>
+        <b class="poster" data-count={n.fixed ? undefined : n.value}>{n.value}</b>
+        <span class="label">{n.label}</span>
+      </li>
+    ))}
+  </ul>
+</Chapter>
+
+<style>
+  .numbers { display: grid; gap: 16px; }
+  @media (min-width: 760px) { .numbers { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  li { display: grid; gap: 8px; }
+  b { font-size: clamp(88px, 12vw, 180px); line-height: 0.85; font-variant-numeric: tabular-nums; }
+  li:first-child b { color: var(--accent); }
+  .label { color: var(--ink); }
+</style>

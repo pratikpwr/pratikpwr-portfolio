@@ -1,0 +1,40 @@
+---
+import { Image } from 'astro:assets';
+import Chapter from '../Chapter.astro';
+import { chapters } from '../../data/route';
+import { about, beyond } from '../../data/story';
+import { photosFor } from '../../data/photos';
+import { site } from '../../data/site';
+
+const stop = chapters.find((c) => c.section === 'about')!;
+const portrait = photosFor('me')[0];
+---
+
+<Chapter stop={stop}>
+  <div class="grid">
+    <div class="panel intro" data-reveal>
+      <h2 id="about-h" class="poster">Hi, I’m Pratik</h2>
+      <p class="lead">{about.text}</p>
+      <ul class="chips">
+        {beyond.map((item) => <li class="label">{item}</li>)}
+        <li class="label">{site.bike}</li>
+      </ul>
+    </div>
+    {portrait && (
+      <figure class="portrait" data-reveal>
+        <Image src={portrait} alt="Pratik Pawar" widths={[480, 960]} sizes="(max-width: 800px) 80vw, 30vw" loading="lazy" />
+      </figure>
+    )}
+  </div>
+</Chapter>
+
+<style>
+  .grid { display: grid; gap: 20px; align-items: end; }
+  @media (min-width: 900px) { .grid { grid-template-columns: minmax(0, 680px) minmax(0, 340px); } }
+  h2 { font-size: clamp(56px, 8vw, 120px); }
+  .lead { margin-top: 16px; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.55; max-width: 46ch; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+  .chips li { padding: 7px 12px; border: 1px solid rgb(18 20 19 / 0.18); border-radius: 999px; color: var(--ink); }
+  .portrait { overflow: hidden; border-radius: 20px; border: 6px solid #fbfaf6; box-shadow: 0 24px 50px -30px rgb(0 0 0 / 0.5); transform: rotate(2deg); }
+  .portrait :global(img) { width: 100%; height: auto; }
+</style>

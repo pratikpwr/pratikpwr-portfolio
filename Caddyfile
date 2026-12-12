@@ -33,8 +33,8 @@
 		Referrer-Policy "strict-origin-when-cross-origin"
 		X-Frame-Options "DENY"
 		Permissions-Policy "camera=(), microphone=(), geolocation=()"
-		# Allowed third party: Umami analytics.
-		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://umami-production-b32b.up.railway.app; connect-src 'self' https://umami-production-b32b.up.railway.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+		# Allowed third parties: Umami analytics, and YouTube thumbnails and players (the player loads only on a click).
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://umami-production-b32b.up.railway.app; connect-src 'self' https://umami-production-b32b.up.railway.app; img-src 'self' data: https://i.ytimg.com; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; font-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
 		-Server
 	}
 

@@ -1,50 +1,84 @@
 ---
-// Progress rail with a tick per chapter. journey.js moves it and adds the ticks.
-// Decorative: the menu is the real navigation.
+// The chapter rail on the right side. scroll.js marks the chapter on screen.
+import { chapters } from '../data/route';
 ---
 
-<div class="rail" aria-hidden="true" data-rail-hud>
-  <span class="fill"></span>
-  <span class="dot"></span>
-  <span class="tag label"><span data-rail-number>01</span><b data-rail-name>Home</b></span>
-</div>
+<nav class="rail" aria-label="Chapters" data-rail>
+  <ol>
+    <li><a href="#top" data-rail-link="top"><span class="n">00</span><span class="t">Start</span></a></li>
+    {chapters.map((c, i) => (
+      <li>
+        <a href={`#${c.section}`} data-rail-link={c.section}>
+          <span class="n">{String(i + 1).padStart(2, '0')}</span>
+          <span class="t">{c.label}<i> · {c.place}</i></span>
+        </a>
+      </li>
+    ))}
+  </ol>
+</nav>
 
 <style>
-  .rail {
-    --p: 0;
-    position: fixed;
-    right: 22px;
-    top: 84px;
-    bottom: 22px;
-    z-index: 10;
+  .rail { display: none; }
+  @media (min-width: 900px) {
+    .rail {
+      display: block;
+      position: fixed;
+      top: 50%;
+      right: clamp(16px, 2.4vw, 36px);
+      z-index: 15;
+      transform: translateY(-50%);
+    }
+  }
+  ol { position: relative; display: grid; gap: 4px; }
+  ol::after {
+    content: '';
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    right: 3px;
     width: 1px;
-    background: var(--line);
+    background: rgb(18 20 19 / 0.22);
+  }
+  a {
+    position: relative;
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: 14px;
+    min-height: 28px;
+    padding-right: 20px;
+    font: 400 11px/1 var(--mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--soft);
+  }
+  a::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 1px solid rgb(18 20 19 / 0.35);
+    transition: transform 0.4s var(--ease), background 0.4s;
+  }
+  .t {
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgb(248 245 238 / 0.85);
+    color: var(--ink);
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateX(8px);
+    transition: opacity 0.35s, transform 0.35s var(--ease);
     pointer-events: none;
   }
-  .rail :global(.tick) { position: absolute; right: 0; width: 7px; height: 1px; background: var(--line); transition: width 0.4s, background 0.4s; }
-  .rail :global(.tick.on) { width: 11px; background: var(--accent); }
-  .fill { position: absolute; left: -0.5px; right: -0.5px; top: 0; height: calc(var(--p) * 100%); background: var(--accent); }
-  .dot {
-    position: absolute;
-    left: -4px;
-    top: calc(var(--p) * 100%);
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--accent);
-    transform: translateY(-50%);
-  }
-  .tag {
-    position: absolute;
-    right: 14px;
-    top: calc(var(--p) * 100%);
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    white-space: nowrap;
-    transform: translateY(-50%);
-  }
-  .tag b { color: var(--ink); }
-  @media (max-width: 899px) { .rail { display: none; } }
-  :global(html:not(.is3d)) .rail { display: none; }
+  .t i { font-style: normal; color: var(--soft); }
+  a:hover .t,
+  a:focus-visible .t,
+  a[aria-current='true'] .t { opacity: 1; transform: none; }
+  a[aria-current='true'] { color: var(--ink); }
+  a[aria-current='true']::after { background: var(--accent); border-color: var(--accent); transform: scale(1.5); }
 </style>

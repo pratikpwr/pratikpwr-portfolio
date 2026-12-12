@@ -1,8 +1,8 @@
-/* Warm paper, tall caps, one blue thread.
+/* Warm paper, watercolor hills, tall caps, one blue thread.
    Tokens, base type and the few shared controls. Section styles live in their components. */
 
 :root {
-  --paper: #eceae2;
+  --paper: #f1ede4;
   --ink: #121413;
   --soft: #5e6360;
   --line: #d3d0c6;
@@ -23,9 +23,9 @@
   --space: clamp(80px, 11vh, 120px);
 }
 
-/* Room for the progress rail on wide screens. */
+/* Room for the chapter rail on wide screens. */
 @media (min-width: 900px) {
-  :root { --pad-r: clamp(120px, 10vw, 160px); }
+  :root { --pad-r: clamp(96px, 9vw, 150px); }
 }
 
 /* The night screen keeps the same roles with new values. */
@@ -48,10 +48,11 @@
 
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media (prefers-reduced-motion: no-preference) {
-  html { scroll-behavior: smooth; }
+  html:not(.lenis) { scroll-behavior: smooth; }
 }
 
 body {
+  position: relative;
   background: var(--paper);
   color: var(--ink);
   font: 400 16.5px/1.6 var(--sans);
@@ -131,6 +132,30 @@ b, strong { font-weight: 500; }
 }
 .pill:hover { background: var(--ink); color: var(--paper); }
 
+/* A frosted card that keeps words clear over the drawn landscape. */
+.panel {
+  position: relative;
+  padding: clamp(22px, 3.4vw, 44px);
+  border: 1px solid rgb(18 20 19 / 0.08);
+  border-radius: 24px;
+  background: rgb(248 245 238 / 0.8);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  backdrop-filter: blur(14px) saturate(1.1);
+  box-shadow: 0 30px 60px -36px rgb(70 50 30 / 0.35);
+}
+
+/* Paper grain over the whole page, so the drawings read as watercolor on paper. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0.35;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.38 0 0 0 0 0.3 0 0 0 0.16 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
 .skip-link {
   position: absolute;
   left: 12px;
@@ -150,45 +175,6 @@ b, strong { font-weight: 500; }
   clip-path: inset(50%);
   white-space: nowrap;
 }
-
-/* Scenes. Plain page first: ordinary sections, one after another. */
-.stage {
-  position: relative;
-  display: grid;
-  place-items: center;
-  padding: var(--space) 20px;
-  background: var(--paper);
-  color: var(--ink);
-}
-.road { display: none; }
-
-/* Camera flight: every scene sits on the screen and journey.js moves it. */
-.is3d .stage {
-  position: fixed;
-  inset: 0;
-  z-index: 2;
-  min-height: 0;
-  padding: 0;
-  /* Content taller than the screen stays centred while it is scaled down. */
-  align-content: center;
-  overflow: visible;
-  background: none;
-  opacity: 0;
-  pointer-events: none;
-}
-.is3d .stage:first-of-type { opacity: 1; }
-/* In flight, the colours of the whole page fade together, driven by journey.js. */
-.is3d .stage[data-theme] { --paper: inherit; --ink: inherit; --soft: inherit; --line: inherit; --accent: inherit; }
-.is3d .stage.live a,
-.is3d .stage.live button,
-.is3d .stage.live li[tabindex] { pointer-events: auto; }
-.is3d .road { display: block; position: fixed; inset: 0; z-index: 1; width: 100vw; height: 100vh; pointer-events: none; }
-.is3d body { overflow-x: clip; }
-/* Scenes take focus after a menu jump; a ring around the whole screen says nothing. */
-.stage:focus-visible { outline: none; }
-/* The road runs behind the words; a halo keeps it from striking through small text. */
-.is3d .stage:not(.product, .cover) p { text-shadow: 0 0 3px var(--paper), 0 0 6px var(--paper), 0 0 10px var(--paper); }
-html.is3d { scroll-behavior: auto; }
 
 /* 404 */
 .notice {

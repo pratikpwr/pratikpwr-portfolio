@@ -183,28 +183,13 @@ const jsonLd = {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <script is:inline>
-      (() => {
-        const root = document.documentElement;
-        root.classList.add('js');
-        if (location.pathname !== '/' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        root.classList.add('is3d');
-        // If the flight script never starts, fall back to the plain page, with its
-        // plain links instead of a menu that may not open. Don't wait for `load`:
-        // a slow third party would hold it back.
-        const fallBack = () => {
-          if (!root.dataset.flying) root.classList.remove('is3d', 'js');
-        };
-        addEventListener('DOMContentLoaded', () => setTimeout(fallBack, 4000));
-        setTimeout(fallBack, 10000);
-      })();
-    </script>
+    <script is:inline>document.documentElement.classList.add('js');</script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="keywords" content={keywords} />
     <meta name="author" content="Pratik Pawar" />
     <meta name="robots" content={robotsContent} />
-    <meta name="theme-color" content="#ECEAE2" />
+    <meta name="theme-color" content="#F1EDE4" />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/png" href="/icon-p.png?v=3" />
     <link rel="icon" href="/favicon.ico?v=3" sizes="any" />

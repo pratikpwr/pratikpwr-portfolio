@@ -1,0 +1,71 @@
+---
+import Chapter from '../Chapter.astro';
+import { chapters } from '../../data/route';
+import { featured } from '../../data/story';
+import { workItems } from '../../data/portfolio';
+
+const stop = chapters.find((c) => c.section === 'work')!;
+const picks = featured.map((f) => ({ ...workItems.find((w) => w.id === f.id)!, kind: f.kind }));
+const rest = workItems.filter((w) => w.id !== 'nirmo' && !featured.some((f) => f.id === w.id));
+---
+
+<Chapter stop={stop} class="work">
+  <div class="panel head" data-reveal>
+    <h2 id="work-h" class="poster">Selected work</h2>
+    <p>Apps in the hands of patients, restaurant staff and farmers. Each one shipped, tested and kept running.</p>
+  </div>
+  <ol class="cards">
+    {picks.map((item, i) => (
+      <li class="panel card" data-reveal>
+        <div class="top">
+          <span class="label">{String(i + 1).padStart(2, '0')}</span>
+          <span class="label">{item.org}</span>
+        </div>
+        <h3 class="mid">{item.title}</h3>
+        <p class="kind">{item.kind}</p>
+        <p class="desc">{item.description}</p>
+        <p class="label stack">{item.stack}</p>
+        <a class="go" href={item.href} target="_blank" rel="noopener noreferrer">{item.cta}<span aria-hidden="true">↗</span></a>
+      </li>
+    ))}
+  </ol>
+  <div class="panel more" data-reveal>
+    <h3 class="label">More on the road</h3>
+    <ul>
+      {rest.map((item) => (
+        <li>
+          <a href={item.href} target="_blank" rel="noopener noreferrer">
+            <b>{item.title}</b>
+            <span>{item.description}</span>
+            <i class="label">{item.cta} ↗</i>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Chapter>
+
+<style>
+  .head { max-width: 620px; }
+  h2 { font-size: clamp(56px, 8vw, 120px); }
+  .head p { margin-top: 12px; max-width: 44ch; font-size: 18px; }
+  .cards { display: grid; gap: 16px; margin-top: clamp(40px, 10vh, 110px); }
+  @media (min-width: 760px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1200px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .card { display: flex; flex-direction: column; gap: 10px; transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease); }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 40px 70px -40px rgb(70 50 30 / 0.5); }
+  .top { display: flex; justify-content: space-between; gap: 12px; }
+  h3.mid { font-size: clamp(36px, 3.4vw, 50px); }
+  .kind { color: var(--accent); font-weight: 500; }
+  .desc { color: #2c302e; }
+  .stack { margin-top: auto; padding-top: 8px; }
+  .go { display: inline-flex; gap: 6px; align-self: flex-start; padding: 6px 0; font-weight: 500; text-decoration: none; border-bottom: 1.5px solid currentColor; }
+  .go:hover { color: var(--accent); }
+  .more { margin-top: 16px; }
+  .more ul { display: grid; margin-top: 10px; }
+  .more a { display: grid; gap: 2px 16px; padding: 14px 0; border-top: 1px solid rgb(18 20 19 / 0.1); text-decoration: none; }
+  @media (min-width: 900px) { .more a { grid-template-columns: 240px 1fr auto; align-items: baseline; } }
+  .more a:hover b { color: var(--accent); }
+  .more b { font-weight: 500; }
+  .more span { color: #3d4240; }
+</style>

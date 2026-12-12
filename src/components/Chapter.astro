@@ -1,0 +1,65 @@
+---
+// One stop of the ride: a landscape that stays on screen while the content scrolls over it.
+import Plate from './Plate.astro';
+import { chapters, metres, type Stop } from '../data/route';
+
+interface Props {
+  stop: Required<Stop>;
+  /** Extra classes for the content column. */
+  class?: string;
+}
+
+const { stop, class: extra } = Astro.props;
+const n = chapters.findIndex((c) => c.id === stop.id) + 1;
+const number = String(n).padStart(2, '0');
+---
+
+<section class="chapter" id={stop.section} data-chapter data-label={stop.label} data-place={stop.place} aria-labelledby={`${stop.section}-h`}>
+  <div class="backdrop" aria-hidden="true">
+    <Plate id={stop.id} scene={stop.scene} seed={n * 13 + 3} water={stop.id === 'srinagar'} />
+  </div>
+  <div class:list={['body', 'wrap', extra]}>
+    <p class="stop label" data-reveal>
+      <span class="num">Stop {number}</span>
+      <span>{stop.place}</span>
+      <span class="alt">{metres(stop.altitude)}</span>
+    </p>
+    <slot />
+  </div>
+</section>
+
+<style>
+  .chapter { position: relative; }
+  .backdrop {
+    position: sticky;
+    top: 0;
+    z-index: 0;
+    height: 100vh;
+    height: 100lvh;
+  }
+  .body {
+    position: relative;
+    z-index: 1;
+    margin-top: -100vh;
+    margin-top: -100lvh;
+    /* The landscape shows alone first, then the content scrolls up over it. */
+    padding-top: 62vh;
+    padding-bottom: 28vh;
+    min-height: 160vh;
+  }
+  .stop {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    margin-bottom: 18px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgb(248 245 238 / 0.85);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    color: var(--ink);
+  }
+  .num { color: var(--accent); }
+  .alt { color: var(--soft); }
+</style>
