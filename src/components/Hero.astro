@@ -23,7 +23,7 @@ import { site } from '../data/site';
 </section>
 
 <style>
-  .hero { position: relative; height: 175vh; }
+  .hero { position: relative; height: 220vh; }
   .pin {
     position: sticky;
     top: 0;
@@ -31,7 +31,11 @@ import { site } from '../data/site';
     height: 100svh;
     overflow: hidden;
   }
-  .pin :global(.plate) { -webkit-mask-image: none; mask-image: none; }
+  /* No fade at the top of the hero. The bottom fades into the next scene. */
+  .pin :global(.plate) {
+    -webkit-mask-image: linear-gradient(to bottom, #000 90%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 90%, transparent 100%);
+  }
   .name-layer {
     position: absolute;
     inset: 0;
